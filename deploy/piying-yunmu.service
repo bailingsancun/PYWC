@@ -1,0 +1,18 @@
+[Unit]
+Description=Piying Yunmu server (AI + page data + wechat + assets)
+After=network.target mysql.service mysqld.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/piying-yunmu/server
+ExecStart=/usr/bin/node src/ai-server.js
+Restart=always
+RestartSec=3
+User=piying
+Group=piying
+Environment=NODE_ENV=production
+# 日志走 journald，服务端自身输出已带 [ai]/[app]/[v1]/[static] 前缀
+
+[Install]
+WantedBy=multi-user.target

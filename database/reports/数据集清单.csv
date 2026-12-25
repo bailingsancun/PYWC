@@ -1,0 +1,4 @@
+"dataset_code","snapshot_version","record_count","byte_count","manifest_sha256"
+"legacy-backend-resources","inventory-v1","419","732052183","0998118245861ab4dfef898ace49f2bcf233ac0d7492afd80c3e44e619d413ef"
+"legacy-cloudshadow-sql","v1","1166","339011","3c976b35f93f4cf59fd964b4ad995b31ddfd0e8ae0b1a1692da6a4b8d3e4693c"
+"material-library-v2","2","362","298320176","3f83b803eea52f238493f6fe1c1b3ffc5b2237ca0c0803346006778662c22e5a"

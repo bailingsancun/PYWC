@@ -1,0 +1,25 @@
+{
+  "name": "@cloud-shadow/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "set VITE_DEV_HTTPS=true&& vite --host 0.0.0.0 --port 5177",
+    "dev:https": "set VITE_DEV_HTTPS=true&& vite --host 0.0.0.0 --port 5177",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 5177"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "@vitejs/plugin-vue": "^6.0.2",
+    "element-plus": "^2.11.9",
+    "pinia": "^3.0.4",
+    "vite": "^7.2.4",
+    "vue": "^3.5.25",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {}
+}

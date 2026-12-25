@@ -1,0 +1,14 @@
+# Editable art sources are large binary inputs and must not enter normal Git
+# history. Runtime GLBs remain normal deployable files under public/.
+art-source/**/*.blend filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.blend1 filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.exr filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.hdr filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.tif filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.tiff filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.psd filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.png filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.ktx2 filter=lfs diff=lfs merge=lfs -text
+art-source/**/*.glb filter=lfs diff=lfs merge=lfs -text

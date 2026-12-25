@@ -1,0 +1,19 @@
+{
+  "name": "cloud-shadow-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "皮影云幕 AI 服务端（RAG / 多 Agent / 多模态 / 动态出题），从 D:\\PiYingGameWeb\\server 迁移至本工作区",
+  "main": "src/ai-server.js",
+  "scripts": {
+    "start": "node src/ai-server.js",
+    "dev": "node --watch src/ai-server.js",
+    "health": "node -e \"fetch('http://127.0.0.1:8788/api/ai/health').then(r=>r.json()).then(j=>console.log(JSON.stringify(j,null,2))).catch(e=>{console.error(e.message);process.exit(1)})\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.5"
+  }
+}

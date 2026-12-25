@@ -1,0 +1,21 @@
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <!-- 工艺流程图标 - 激活状态 -->
+  <g fill="#8B4513">
+    <!-- 工具（剪刀） -->
+    <path d="M8 4 L6 6 L8 8 M16 4 L18 6 L16 8" stroke="#8B4513" stroke-width="2" fill="none"/>
+    <circle cx="6" cy="6" r="1" fill="#8B4513"/>
+    <circle cx="18" cy="6" r="1" fill="#8B4513"/>
+    
+    <!-- 流程箭头 -->
+    <path d="M3 12 L21 12" stroke="#8B4513" stroke-width="2"/>
+    <path d="M18 9 L21 12 L18 15" stroke="#8B4513" stroke-width="2" fill="none"/>
+    
+    <!-- 步骤圆圈 -->
+    <circle cx="8" cy="12" r="2" fill="#8B4513"/>
+    <circle cx="16" cy="12" r="2" fill="#8B4513"/>
+    
+    <!-- 底部装饰 -->
+    <rect x="4" y="18" width="4" height="2" fill="#8B4513"/>
+    <rect x="16" y="18" width="4" height="2" fill="#8B4513"/>
+  </g>
+</svg>

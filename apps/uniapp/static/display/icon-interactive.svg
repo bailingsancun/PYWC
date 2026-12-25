@@ -1,0 +1,16 @@
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <!-- 光影互动图标 -->
+  <g fill="#666">
+    <!-- 手形轮廓 -->
+    <path d="M12 18 C14 18 16 16 16 14 L16 10 C16 8 14 6 12 6 C10 6 8 8 8 10 L8 14 C8 16 10 18 12 18 Z"/>
+    <!-- 手指 -->
+    <path d="M10 6 L10 4 M12 6 L12 3 M14 6 L14 4"/>
+    <!-- 光影效果 -->
+    <circle cx="12" cy="12" r="8" fill="none" stroke="#666" stroke-width="1" opacity="0.5"/>
+    <circle cx="12" cy="12" r="5" fill="none" stroke="#666" stroke-width="1" opacity="0.7"/>
+    <circle cx="12" cy="12" r="2" fill="#666" opacity="0.8"/>
+    
+    <!-- 互动线条 -->
+    <path d="M18 8 L20 6 M18 16 L20 18 M6 8 L4 6 M6 16 L4 18" stroke="#666" stroke-width="1"/>
+  </g>
+</svg>
