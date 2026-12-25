@@ -1,0 +1,304 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+  background: var(--cs-sys-color-surface);
+}
+
+html[data-color-scheme="dark"] {
+  background: #181212;
+}
+
+html[data-color-scheme="dark"] body:empty {
+  color: #f2dddd;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: clip;
+  background: var(--cs-sys-color-surface);
+  color: var(--cs-sys-color-on-surface);
+  font-family: var(--cs-sys-font-body);
+  letter-spacing: 0;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--cs-sys-color-primary-container);
+  color: var(--cs-sys-color-on-surface);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cs-sys-color-primary);
+  outline-offset: 3px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-magnetic-cursor-visible="true"],
+html[data-magnetic-cursor-visible="true"] body,
+html[data-magnetic-cursor-visible="true"] body * {
+  cursor: none !important;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+.magnetic-cursor {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  transition: opacity 70ms linear;
+}
+
+.magnetic-cursor[data-visible="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.magnetic-cursor__fluid,
+.magnetic-cursor__body,
+.magnetic-cursor__trail,
+.magnetic-cursor__bridge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.magnetic-cursor__fluid {
+  --cs-cursor-angle: 0deg;
+  --cs-cursor-stretch-x: 1;
+  --cs-cursor-stretch-y: 1;
+  inset: 0;
+}
+
+.magnetic-cursor__body {
+  width: 27px;
+  height: 27px;
+  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--cs-sys-color-primary) 24%, transparent));
+  transition:
+    width 120ms var(--cs-sys-easing-standard),
+    height 120ms var(--cs-sys-easing-standard),
+    filter 120ms linear,
+    transform 0ms linear;
+}
+
+.magnetic-cursor__body > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--cs-sys-color-primary) 72%, var(--cs-sys-color-on-primary));
+  border-radius: 47% 53% 58% 42% / 46% 42% 58% 54%;
+  background: color-mix(in srgb, var(--cs-sys-color-primary) 22%, transparent);
+  transform: rotate(var(--cs-cursor-angle)) scale(var(--cs-cursor-stretch-x), var(--cs-cursor-stretch-y));
+  animation: cs-liquid-idle 3.8s ease-in-out infinite;
+  transition: border-radius 120ms var(--cs-sys-easing-standard), background-color 120ms linear, scale 90ms var(--cs-sys-easing-standard);
+}
+
+.magnetic-cursor__trail {
+  width: calc(9px - var(--cs-trail-index) * .65px);
+  height: calc(9px - var(--cs-trail-index) * .65px);
+  border-radius: 48% 52% 42% 58% / 55% 44% 56% 45%;
+  background: color-mix(in srgb, var(--cs-sys-color-primary) 54%, transparent);
+  filter: blur(calc(var(--cs-trail-index) * .18px));
+  opacity: 0;
+}
+
+.magnetic-cursor__bridge {
+  z-index: 0;
+  height: 8px;
+  border-radius: var(--cs-sys-radius-full);
+  background: color-mix(in srgb, var(--cs-sys-color-primary) 34%, transparent);
+  filter: blur(1.5px);
+  opacity: 0;
+  transform-origin: 0 50%;
+  transition: opacity 90ms linear;
+}
+
+.magnetic-cursor[data-active="true"] .magnetic-cursor__body > span {
+  border-color: color-mix(in srgb, var(--cs-sys-color-primary) 62%, transparent);
+  border-radius: var(--cs-cursor-target-radius, var(--cs-sys-radius-medium));
+  background: color-mix(in srgb, var(--cs-sys-color-primary) 17%, transparent);
+  transform: none;
+  animation: none;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, white 7%, transparent),
+    0 0 18px color-mix(in srgb, var(--cs-sys-color-primary) 14%, transparent);
+}
+
+.magnetic-cursor__outline {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.magnetic-cursor__outline path {
+  fill: color-mix(in srgb, var(--cs-sys-color-primary) 25%, transparent);
+  stroke: color-mix(in srgb, var(--cs-sys-color-primary) 90%, var(--cs-sys-color-on-primary));
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.magnetic-cursor__body[data-outline="true"] > span { opacity: 0; animation: none; }
+.magnetic-cursor__body[data-outline="true"] .magnetic-cursor__outline {
+  display: block;
+  animation: cs-liquid-map-outline 1.8s ease-in-out infinite;
+}
+.magnetic-cursor[data-pressed="true"] .magnetic-cursor__outline path {
+  fill: color-mix(in srgb, var(--cs-sys-color-primary) 36%, transparent);
+}
+
+@keyframes cs-liquid-map-outline {
+  0%, 100% { opacity: .86; }
+  50% { opacity: 1; }
+}
+
+.magnetic-cursor[data-active="true"] .magnetic-cursor__body {
+  filter: drop-shadow(0 4px 11px color-mix(in srgb, var(--cs-sys-color-primary) 30%, transparent));
+  transition:
+    width 120ms var(--cs-sys-easing-standard),
+    height 120ms var(--cs-sys-easing-standard),
+    filter 120ms linear,
+    transform 100ms var(--cs-sys-easing-standard);
+}
+
+.magnetic-cursor[data-pressed="true"] .magnetic-cursor__body > span {
+  scale: .76;
+}
+
+.magnetic-cursor[data-active="true"][data-pressed="true"] .magnetic-cursor__body > span {
+  scale: .97;
+}
+
+@keyframes cs-liquid-idle {
+  0%, 100% {
+    border-radius: 47% 53% 58% 42% / 46% 42% 58% 54%;
+  }
+  33% {
+    border-radius: 58% 42% 46% 54% / 39% 57% 43% 61%;
+  }
+  66% {
+    border-radius: 41% 59% 39% 61% / 56% 44% 62% 38%;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 2000;
+  top: 12px;
+  left: 12px;
+  padding: 10px 14px;
+  background: var(--cs-sys-color-on-surface);
+  color: var(--cs-sys-color-surface);
+  transform: translateY(-160%);
+  transition: transform var(--cs-sys-motion-standard) var(--cs-sys-easing-standard);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.content-boundary {
+  width: min(1280px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--cs-sys-motion-emphasized) var(--cs-sys-easing-standard),
+    transform var(--cs-sys-motion-emphasized) var(--cs-sys-easing-standard);
+}
+
+.reveal--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1023px) {
+  .content-boundary {
+    width: min(calc(100% - 48px), 960px);
+  }
+}
+
+@media (max-width: 599px) {
+  .content-boundary {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .magnetic-cursor {
+    display: none;
+  }
+}

@@ -1,0 +1,531 @@
+{
+  "schema": "piying-rig/1",
+  "name": "soldier",
+  "title": "皮影小兵",
+  "description": "拆分自 map 素材 hljpy (2).png（黑龙江皮影武将）的 16 关节小兵：靠旗、长枪、腰刀与四肢均可动。",
+  "stage": {
+    "width": 900,
+    "height": 1200,
+    "background": "#f2e3c4",
+    "fit": {
+      "marginX": 44,
+      "marginY": 150,
+      "min": 0.3,
+      "max": 1
+    }
+  },
+  "parts": {
+    "cape": {
+      "src": "assets/cape.png?v=mxyxej31",
+      "size": [
+        250,
+        420
+      ]
+    },
+    "forearmF": {
+      "src": "assets/forearmF.png?v=mxyxej31",
+      "size": [
+        100,
+        150
+      ]
+    },
+    "forearmN": {
+      "src": "assets/forearmN.png?v=mxyxej31",
+      "size": [
+        110,
+        90
+      ]
+    },
+    "handF": {
+      "src": "assets/handF.png?v=mxyxej31",
+      "size": [
+        75,
+        80
+      ]
+    },
+    "handN": {
+      "src": "assets/handN.png?v=mxyxej31",
+      "size": [
+        90,
+        80
+      ]
+    },
+    "head": {
+      "src": "assets/head.png?v=mxyxej31",
+      "size": [
+        180,
+        320
+      ]
+    },
+    "scabbard": {
+      "src": "assets/scabbard.png?v=mxyxej31",
+      "size": [
+        140,
+        150
+      ]
+    },
+    "shinF": {
+      "src": "assets/shinF.png?v=mxyxej31",
+      "size": [
+        155,
+        115
+      ]
+    },
+    "shinN": {
+      "src": "assets/shinN.png?v=mxyxej31",
+      "size": [
+        150,
+        120
+      ]
+    },
+    "skirt": {
+      "src": "assets/skirt.png?v=mxyxej31",
+      "size": [
+        340,
+        410
+      ]
+    },
+    "sword": {
+      "src": "assets/sword.png?v=mxyxej31",
+      "size": [
+        70,
+        980
+      ]
+    },
+    "thighF": {
+      "src": "assets/thighF.png?v=mxyxej31",
+      "size": [
+        190,
+        85
+      ]
+    },
+    "thighN": {
+      "src": "assets/thighN.png?v=mxyxej31",
+      "size": [
+        210,
+        85
+      ]
+    },
+    "torso": {
+      "src": "assets/torso.png?v=mxyxej31",
+      "size": [
+        340,
+        270
+      ]
+    },
+    "upperarmF": {
+      "src": "assets/upperarmF.png?v=mxyxej31",
+      "size": [
+        95,
+        160
+      ]
+    },
+    "upperarmN": {
+      "src": "assets/upperarmN.png?v=mxyxej31",
+      "size": [
+        90,
+        100
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "skirt",
+      "part": "skirt",
+      "parent": null,
+      "pivot": [
+        150,
+        25
+      ],
+      "attach": [
+        450,
+        560
+      ],
+      "tip": [
+        150,
+        370
+      ],
+      "z": 7,
+      "angle": 0
+    },
+    {
+      "id": "cape",
+      "part": "cape",
+      "parent": "torso",
+      "pivot": [
+        50,
+        310
+      ],
+      "attach": [
+        240,
+        100
+      ],
+      "tip": [
+        170,
+        80
+      ],
+      "z": 1,
+      "angle": 0
+    },
+    {
+      "id": "uArmF",
+      "part": "upperarmF",
+      "parent": "torso",
+      "pivot": [
+        30,
+        30
+      ],
+      "attach": [
+        300,
+        230
+      ],
+      "tip": [
+        20,
+        70
+      ],
+      "z": 9.1,
+      "angle": 0
+    },
+    {
+      "id": "fArmF",
+      "part": "forearmF",
+      "parent": "uArmF",
+      "pivot": [
+        35,
+        5
+      ],
+      "attach": [
+        20,
+        70
+      ],
+      "tip": [
+        35,
+        118
+      ],
+      "z": 9.2,
+      "angle": 0
+    },
+    {
+      "id": "handF",
+      "part": "handF",
+      "parent": "fArmF",
+      "pivot": [
+        23,
+        35
+      ],
+      "attach": [
+        18,
+        75
+      ],
+      "tip": [
+        30,
+        55
+      ],
+      "z": 9.3,
+      "angle": 0
+    },
+    {
+      "id": "thighF",
+      "part": "thighF",
+      "parent": "skirt",
+      "pivot": [
+        95,
+        20
+      ],
+      "attach": [
+        235,
+        335
+      ],
+      "tip": [
+        95,
+        80
+      ],
+      "z": 5,
+      "angle": 0
+    },
+    {
+      "id": "shinF",
+      "part": "shinF",
+      "parent": "thighF",
+      "pivot": [
+        60,
+        5
+      ],
+      "attach": [
+        95,
+        80
+      ],
+      "tip": [
+        65,
+        80
+      ],
+      "z": 6,
+      "angle": 0
+    },
+    {
+      "id": "torso",
+      "part": "torso",
+      "parent": "skirt",
+      "pivot": [
+        150,
+        255
+      ],
+      "attach": [
+        150,
+        25
+      ],
+      "tip": [
+        150,
+        20
+      ],
+      "z": 8,
+      "angle": 0
+    },
+    {
+      "id": "head",
+      "part": "head",
+      "parent": "torso",
+      "pivot": [
+        112,
+        297
+      ],
+      "attach": [
+        148,
+        57
+      ],
+      "tip": [
+        112,
+        10
+      ],
+      "z": 9,
+      "angle": 0
+    },
+    {
+      "id": "scabbard",
+      "part": "scabbard",
+      "parent": "skirt",
+      "pivot": [
+        20,
+        25
+      ],
+      "attach": [
+        270,
+        145
+      ],
+      "tip": [
+        110,
+        110
+      ],
+      "z": 8.5,
+      "angle": 0
+    },
+    {
+      "id": "thighN",
+      "part": "thighN",
+      "parent": "skirt",
+      "pivot": [
+        135,
+        18
+      ],
+      "attach": [
+        85,
+        345
+      ],
+      "tip": [
+        135,
+        75
+      ],
+      "z": 10,
+      "angle": 0
+    },
+    {
+      "id": "shinN",
+      "part": "shinN",
+      "parent": "thighN",
+      "pivot": [
+        145,
+        10
+      ],
+      "attach": [
+        135,
+        75
+      ],
+      "tip": [
+        70,
+        90
+      ],
+      "z": 11,
+      "angle": 0
+    },
+    {
+      "id": "uArmN",
+      "part": "upperarmN",
+      "parent": "torso",
+      "pivot": [
+        65,
+        15
+      ],
+      "attach": [
+        35,
+        240
+      ],
+      "tip": [
+        20,
+        70
+      ],
+      "z": 12,
+      "angle": 0
+    },
+    {
+      "id": "fArmN",
+      "part": "forearmN",
+      "parent": "uArmN",
+      "pivot": [
+        95,
+        40
+      ],
+      "attach": [
+        15,
+        65
+      ],
+      "tip": [
+        20,
+        60
+      ],
+      "z": 13,
+      "angle": 0
+    },
+    {
+      "id": "handN",
+      "part": "handN",
+      "parent": "fArmN",
+      "pivot": [
+        78,
+        30
+      ],
+      "attach": [
+        28,
+        55
+      ],
+      "tip": [
+        35,
+        30
+      ],
+      "z": 14,
+      "angle": 0
+    },
+    {
+      "id": "sword",
+      "part": "sword",
+      "parent": "handN",
+      "pivot": [
+        44,
+        529
+      ],
+      "attach": [
+        35,
+        30
+      ],
+      "tip": [
+        44,
+        10
+      ],
+      "z": 15,
+      "angle": 0
+    }
+  ],
+  "poses": {
+    "rest": {
+      "label": "持枪立势",
+      "angles": {}
+    },
+    "brandish": {
+      "label": "举枪亮相",
+      "angles": {
+        "torso": -4,
+        "head": -3,
+        "uArmN": -14,
+        "fArmN": -10,
+        "thighN": -4,
+        "shinN": 4
+      }
+    },
+    "stride": {
+      "label": "迈步前行",
+      "angles": {
+        "torso": 4,
+        "head": 2,
+        "thighN": -24,
+        "shinN": 18,
+        "thighF": 22,
+        "shinF": -16,
+        "uArmN": -8,
+        "fArmN": -6
+      }
+    },
+    "salute": {
+      "label": "收枪抱拳",
+      "angles": {
+        "torso": 6,
+        "head": 4,
+        "uArmN": 26,
+        "fArmN": 40,
+        "uArmF": 18,
+        "fArmF": 46,
+        "sword": null
+      }
+    }
+  },
+  "idle": {
+    "cape": [
+      2.2,
+      0.8,
+      0
+    ],
+    "head": [
+      1.8,
+      0.8,
+      0.6
+    ],
+    "torso": [
+      1.2,
+      0.7,
+      0.2
+    ],
+    "uArmN": [
+      1.6,
+      0.9,
+      1
+    ],
+    "fArmN": [
+      2,
+      1,
+      1.4
+    ],
+    "uArmF": [
+      1.8,
+      0.9,
+      2
+    ],
+    "fArmF": [
+      2,
+      1,
+      2.4
+    ],
+    "handN": [
+      1.4,
+      1.1,
+      0.4
+    ],
+    "handF": [
+      1.4,
+      1.1,
+      1.2
+    ],
+    "sword": [
+      1.2,
+      0.8,
+      0.3
+    ]
+  }
+}
