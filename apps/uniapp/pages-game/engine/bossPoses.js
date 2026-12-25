@@ -1,0 +1,62 @@
+/**
+ * 实现功能：徐鸿儒（Boss · 皮影武净 / 青龙偃月刀）动作姿态库
+ * 职责：docs/boss-moveset-design.md §7 的新增姿态 + §8 复用的过场已验收姿态（展开为绝对角度）。
+ *       角度约定同 rig：相对父节点、单位度、正 = 屏幕顺时针；未列出的节点回落 manifest 的 rest 角度。
+ *       偃月刀总角度 = torso + uArmN + fArmN + handN + guandao；0°=刀尖朝上、+90°=朝右、180°=朝下、-90°=朝左。
+ */
+export const BOSS_POSES = {
+  // —— 新增（设计稿 §7）——
+  chopWind: {"torso":-10,"head":6,"uArmN":120,"fArmN":-10,"guandao":-40,"uArmF":62,"fArmF":30,"thighN":34,"shinN":-20,"thighF":-30,"shinF":20},
+  chop: {"torso":22,"head":-10,"uArmN":62,"fArmN":18,"guandao":-235,"uArmF":50,"fArmF":30,"thighN":44,"shinN":-30,"thighF":-40,"shinF":28},
+  chopEnd: {"torso":18,"head":-6,"uArmN":35,"fArmN":22,"guandao":-190,"uArmF":20,"fArmF":40,"thighN":38,"shinN":-24,"thighF":-34,"shinF":22},
+  chopHeavy: {"torso":28,"head":-12,"uArmN":58,"fArmN":16,"guandao":-235,"uArmF":46,"fArmF":28,"thighN":48,"shinN":-34,"thighF":-44,"shinF":30},
+  backWind: {"torso":12,"head":-6,"uArmN":30,"fArmN":60,"guandao":20,"uArmF":20,"fArmF":40,"thighN":-30,"shinN":22,"thighF":30,"shinF":-20},
+  backSwing: {"torso":-12,"head":6,"uArmN":110,"fArmN":20,"guandao":-215,"uArmF":46,"fArmF":30,"thighN":-26,"shinN":20,"thighF":32,"shinF":-22},
+  backEnd: {"torso":-6,"head":4,"uArmN":80,"fArmN":20,"guandao":-196,"uArmF":30,"fArmF":40,"thighN":-16,"shinN":14,"thighF":22,"shinF":-14},
+  sweepWind: {"torso":-16,"head":10,"uArmN":100,"fArmN":-10,"guandao":-10,"uArmF":60,"fArmF":40,"thighN":36,"shinN":-22,"thighF":-32,"shinF":22},
+  sweepHit: {"torso":24,"head":-12,"uArmN":62,"fArmN":24,"guandao":-220,"uArmF":50,"fArmF":30,"thighN":44,"shinN":-30,"thighF":-40,"shinF":28},
+  sweepEnd: {"torso":18,"head":-8,"uArmN":38,"fArmN":20,"guandao":-200,"uArmF":30,"fArmF":40,"thighN":38,"shinN":-24,"thighF":-34,"shinF":22},
+  thrustCoil: {"torso":-20,"head":14,"uArmN":46,"fArmN":84,"guandao":-175,"uArmF":34,"fArmF":44,"thighN":44,"shinN":-36,"thighF":-32,"shinF":24},
+  thrustWind: {"torso":-14,"head":10,"uArmN":58,"fArmN":70,"guandao":-192,"uArmF":34,"fArmF":44,"thighN":46,"shinN":-38,"thighF":-34,"shinF":26},
+  thrustStrike: {"torso":20,"head":-10,"uArmN":96,"fArmN":6,"guandao":-214,"uArmF":-20,"fArmF":28,"thighN":52,"shinN":-36,"thighF":-48,"shinF":34},
+  thrustPush: {"torso":24,"head":-12,"uArmN":98,"fArmN":4,"guandao":-224,"uArmF":-24,"fArmF":24,"thighN":56,"shinN":-40,"thighF":-52,"shinF":36},
+  thrustHold: {"torso":18,"head":-6,"uArmN":92,"fArmN":6,"guandao":-206,"uArmF":30,"fArmF":40,"thighN":48,"shinN":-32,"thighF":-40,"shinF":28},
+  thrustRecover: {"torso":2,"head":0,"uArmN":60,"fArmN":44,"guandao":-160,"uArmF":10,"fArmF":40,"thighN":30,"shinN":-20,"thighF":-26,"shinF":18},
+  dashCoil: {"torso":14,"head":-8,"uArmN":34,"fArmN":60,"guandao":-38,"uArmF":40,"fArmF":50,"thighN":55,"shinN":-80,"thighF":42,"shinF":-72},
+  dashWind: {"torso":24,"head":-10,"uArmN":30,"fArmN":58,"guandao":-62,"uArmF":44,"fArmF":46,"thighN":50,"shinN":-70,"thighF":30,"shinF":-50},
+  dashRun: {"torso":30,"head":-12,"uArmN":30,"fArmN":50,"guandao":-80,"uArmF":46,"fArmF":40,"thighN":28,"shinN":-55,"thighF":-38,"shinF":46},
+  dashStrike: {"torso":26,"head":-12,"uArmN":70,"fArmN":15,"guandao":-206,"uArmF":44,"fArmF":34,"thighN":46,"shinN":-34,"thighF":-44,"shinF":30},
+  dashFollow: {"torso":30,"head":-12,"uArmN":54,"fArmN":20,"guandao":-244,"uArmF":30,"fArmF":40,"thighN":40,"shinN":-26,"thighF":-46,"shinF":34},
+  dashRecover: {"torso":8,"head":-4,"uArmN":52,"fArmN":40,"guandao":-160,"uArmF":28,"fArmF":44,"thighN":28,"shinN":-20,"thighF":-26,"shinF":18},
+  whirlB: {"torso":-14,"head":8,"uArmN":78,"fArmN":-10,"guandao":30,"uArmF":55,"fArmF":36,"thighN":30,"shinN":-20,"thighF":-28,"shinF":18},
+  roarWind: {"torso":10,"head":-8,"uArmN":40,"fArmN":55,"guandao":-110,"uArmF":20,"fArmF":50,"thighN":28,"shinN":-18,"thighF":-24,"shinF":16},
+  roar: {"torso":-8,"head":-14,"uArmN":105,"fArmN":30,"guandao":-180,"uArmF":-120,"fArmF":-20,"thighN":26,"shinN":-16,"thighF":-22,"shinF":14},
+  land: {"torso":26,"head":-8,"uArmN":60,"fArmN":25,"guandao":-200,"uArmF":44,"fArmF":34,"thighN":50,"shinN":-46,"thighF":-48,"shinF":34},
+  walkB: {"torso":4,"head":2,"uArmN":44,"fArmN":30,"guandao":-74,"uArmF":-8,"fArmF":34,"thighN":-24,"shinN":18,"thighF":26,"shinF":-20},
+  dieMid: {"skirt":46,"torso":10,"head":8,"uArmN":30,"fArmN":25,"guandao":-130,"uArmF":5,"fArmF":40,"thighN":26,"shinN":-14,"thighF":-20,"shinF":14},
+  dieDown: {"skirt":86,"torso":4,"head":2,"uArmN":24,"fArmN":30,"guandao":-60,"uArmF":10,"fArmF":40,"thighN":22,"shinN":-10,"thighF":-16,"shinF":12},
+  dieEnd: {"skirt":90,"torso":2,"head":0,"uArmN":20,"fArmN":30,"guandao":-56,"uArmF":8,"fArmF":38,"thighN":20,"shinN":-8,"thighF":-14,"shinF":10},
+
+  // —— 复用：过场 battle/score.js 的 combatPoses.warrior（绝对角度）——
+  ready: {"skirt":0,"torso":0,"head":0,"scabbard":-35,"uArmF":10,"fArmF":68,"handF":0,"thighF":-26,"shinF":12,"thighN":28,"shinN":-12,"uArmN":50,"fArmN":38,"handN":0,"guandao":-115},
+  raise: {"skirt":0,"torso":-4,"head":-10,"scabbard":-35,"uArmF":58,"fArmF":40,"handF":0,"thighF":-32,"shinF":14,"thighN":36,"shinN":-14,"uArmN":130,"fArmN":-10,"handN":0,"guandao":-194},
+  strike: {"skirt":0,"torso":18,"head":-12,"scabbard":-35,"uArmF":56,"fArmF":32,"handF":0,"thighF":-38,"shinF":26,"thighN":42,"shinN":-30,"uArmN":75,"fArmN":5,"handN":0,"guandao":-161},
+  follow: {"skirt":0,"torso":18,"head":-6,"scabbard":-35,"uArmF":-20,"fArmF":20,"handF":0,"thighF":-34,"shinF":20,"thighN":38,"shinN":-22,"uArmN":32,"fArmN":14,"handN":0,"guandao":-164},
+  guard: {"skirt":0,"torso":-16,"head":10,"scabbard":-35,"uArmF":56,"fArmF":64,"handF":0,"thighF":-32,"shinF":20,"thighN":36,"shinN":-20,"uArmN":88,"fArmN":34,"handN":0,"guandao":-162},
+  recoil: {"skirt":0,"torso":-25,"head":-14,"scabbard":-35,"uArmF":-20,"fArmF":20,"handF":0,"thighF":-44,"shinF":32,"thighN":22,"shinN":-18,"uArmN":98,"fArmN":32,"handN":0,"guandao":-156},
+  stride: {"skirt":0,"torso":4,"head":2,"scabbard":-35,"uArmF":-20,"fArmF":20,"handF":0,"thighF":-36,"shinF":28,"thighN":40,"shinN":-30,"uArmN":40,"fArmN":30,"handN":0,"guandao":-70},
+  jumpCoil: {"skirt":0,"torso":-14,"head":-6,"scabbard":-35,"uArmF":-55,"fArmF":-15,"handF":0,"thighF":45,"shinF":-90,"thighN":55,"shinN":-95,"uArmN":-50,"fArmN":-20,"handN":0,"guandao":204},
+  jumpRise: {"skirt":0,"torso":12,"head":14,"scabbard":-35,"uArmF":179,"fArmF":-6,"handF":0,"thighF":-12,"shinF":-95,"thighN":-5,"shinN":-100,"uArmN":183,"fArmN":-8,"handN":0,"guandao":-117},
+  jumpFall: {"skirt":0,"torso":22,"head":-12,"scabbard":-35,"uArmF":75,"fArmF":40,"handF":0,"thighF":10,"shinF":-65,"thighN":20,"shinN":-70,"uArmN":80,"fArmN":10,"handN":0,"guandao":-185},
+  jumpSlash: {"skirt":0,"torso":22,"head":-12,"scabbard":-35,"uArmF":75,"fArmF":40,"handF":0,"thighF":-38,"shinF":26,"thighN":42,"shinN":-30,"uArmN":80,"fArmN":10,"handN":0,"guandao":-185},
+  deflected: {"skirt":0,"torso":24,"head":12,"scabbard":-35,"uArmF":-20,"fArmF":45,"handF":0,"thighF":-44,"shinF":32,"thighN":25,"shinN":-18,"uArmN":65,"fArmN":-10,"handN":0,"guandao":-30},
+  lateGuard: {"skirt":0,"torso":-12,"head":8,"scabbard":-35,"uArmF":20,"fArmF":65,"handF":0,"thighF":-32,"shinF":20,"thighN":36,"shinN":-22,"uArmN":55,"fArmN":45,"handN":0,"guandao":-128},
+  stagger: {"skirt":0,"torso":24,"head":10,"scabbard":-35,"uArmF":-55,"fArmF":35,"handF":0,"thighF":-48,"shinF":34,"thighN":20,"shinN":-15,"uArmN":35,"fArmN":35,"handN":0,"guandao":-150},
+  wounded: {"skirt":0,"torso":30,"head":12,"scabbard":-35,"uArmF":55,"fArmF":130,"handF":-25,"thighF":-40,"shinF":32,"thighN":28,"shinN":-25,"uArmN":45,"fArmN":15,"handN":0,"guandao":-175},
+  retreatA: {"skirt":0,"torso":-22,"head":8,"scabbard":-35,"uArmF":-20,"fArmF":20,"handF":0,"thighF":-34,"shinF":28,"thighN":40,"shinN":-28,"uArmN":76,"fArmN":42,"handN":0,"guandao":-140},
+  retreatB: {"skirt":0,"torso":-18,"head":6,"scabbard":-35,"uArmF":-20,"fArmF":20,"handF":0,"thighF":38,"shinF":-26,"thighN":-34,"shinN":28,"uArmN":58,"fArmN":46,"handN":0,"guandao":-112},
+  seal: {"skirt":0,"torso":-6,"head":-6,"scabbard":-35,"uArmF":55,"fArmF":115,"handF":-30,"thighF":-28,"shinF":12,"thighN":28,"shinN":-12,"uArmN":15,"fArmN":25,"handN":0,"guandao":-42},
+  summon: {"skirt":0,"torso":-10,"head":-12,"scabbard":-35,"uArmF":-155,"fArmF":-25,"handF":-15,"thighF":-28,"shinF":12,"thighN":28,"shinN":-12,"uArmN":24,"fArmN":22,"handN":0,"guandao":-48},
+  release: {"skirt":0,"torso":10,"head":8,"scabbard":-35,"uArmF":96,"fArmF":-12,"handF":25,"thighF":-30,"shinF":12,"thighN":32,"shinN":-12,"uArmN":30,"fArmN":30,"handN":0,"guandao":-62},
+  escape: {"skirt":0,"torso":-12,"head":-12,"scabbard":-35,"uArmF":-110,"fArmF":-20,"handF":0,"thighF":-18,"shinF":12,"thighN":18,"shinN":-12,"uArmN":50,"fArmN":30,"handN":0,"guandao":-90},
+};
