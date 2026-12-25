@@ -1,0 +1,596 @@
+openapi: 3.1.0
+info:
+  title: Cloud-Shadow V2 API
+  version: 0.3.0-internal
+  description: Internal milestone contract for identity and permission-aware cultural content.
+servers:
+  - url: /api/v2
+tags:
+  - name: Identity
+  - name: Knowledge
+  - name: Assets
+paths:
+  /users:
+    post:
+      tags: [Identity]
+      operationId: createUser
+      summary: Register an email/password user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateUserRequest' }
+      responses:
+        '201':
+          description: User registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /sessions:
+    post:
+      tags: [Identity]
+      operationId: createSession
+      summary: Create an authenticated session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateSessionRequest' }
+      responses:
+        '201':
+          description: Session created
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Authentication' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /session-renewals:
+    post:
+      tags: [Identity]
+      operationId: renewSession
+      summary: Rotate a refresh token and issue a new access token
+      responses:
+        '200':
+          description: Session renewed
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Authentication' }
+        '401':
+          description: Refresh session is missing, expired, revoked, or invalid
+          headers:
+            Set-Cookie:
+              description: Clears the unusable refresh cookie
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /users/me:
+    get:
+      tags: [Identity]
+      operationId: getCurrentUser
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Identity]
+      operationId: updateCurrentUser
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateUserRequest' }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /users/me/sessions:
+    get:
+      tags: [Identity]
+      operationId: listCurrentUserSessions
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Active and recently revoked sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/SessionSummary' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /users/me/sessions/{sessionId}:
+    delete:
+      tags: [Identity]
+      operationId: deleteSessionRecord
+      summary: Delete an owned session record after it is revoked or expired
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '204': { description: Session record deleted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /users/me/preferences:
+    get:
+      tags: [Identity]
+      operationId: getCurrentUserPreferences
+      summary: Read the current user's versioned preferences
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user preferences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPreferences' }
+        '401': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [Identity]
+      operationId: updateCurrentUserPreferences
+      summary: Update appearance preferences with optimistic concurrency
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateUserPreferencesRequest' }
+      responses:
+        '200':
+          description: Updated user preferences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPreferences' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /sessions/{sessionId}:
+    delete:
+      tags: [Identity]
+      operationId: revokeSession
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '204': { description: Session revoked }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /email-verification-requests:
+    post:
+      tags: [Identity]
+      operationId: requestEmailVerification
+      security: [{ bearerAuth: [] }]
+      responses:
+        '202': { description: Verification message accepted }
+        '401': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /email-verifications:
+    post:
+      tags: [Identity]
+      operationId: verifyEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, token]
+              properties:
+                challengeId: { type: string, format: uuid }
+                token: { type: string, minLength: 32, maxLength: 256 }
+      responses:
+        '204': { description: Email verified }
+        '400': { $ref: '#/components/responses/Problem' }
+  /content-discovery:
+    get:
+      tags: [Knowledge]
+      operationId: getContentDiscovery
+      parameters:
+        - $ref: '#/components/parameters/Visibility'
+      responses:
+        '200':
+          description: Explore entry points and featured content
+          headers:
+            Cache-Control: { schema: { type: string } }
+            X-Robots-Tag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContentDiscovery' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /cultural-entities:
+    get:
+      tags: [Knowledge]
+      operationId: listCulturalEntities
+      parameters:
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/CulturalEntityType' }
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 128 }
+        - name: placeCode
+          in: query
+          schema: { type: string, maxLength: 96 }
+        - name: traditionCode
+          in: query
+          schema: { type: string, maxLength: 96 }
+        - name: periodCode
+          in: query
+          schema: { type: string, maxLength: 96 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [name, name-desc, oldest, newest], default: name }
+        - $ref: '#/components/parameters/Visibility'
+      responses:
+        '200':
+          description: Cultural entity page
+          headers:
+            Cache-Control: { schema: { type: string } }
+            X-Robots-Tag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CulturalEntityPage' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /cultural-entities/{entityId}:
+    get:
+      tags: [Knowledge]
+      operationId: getCulturalEntity
+      parameters:
+        - $ref: '#/components/parameters/EntityId'
+        - $ref: '#/components/parameters/Visibility'
+      responses:
+        '200':
+          description: Cultural entity detail
+          headers:
+            Cache-Control: { schema: { type: string } }
+            X-Robots-Tag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CulturalEntity' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /cultural-entities/{entityId}/relations:
+    get:
+      tags: [Knowledge]
+      operationId: listCulturalEntityRelations
+      parameters:
+        - $ref: '#/components/parameters/EntityId'
+        - $ref: '#/components/parameters/Visibility'
+      responses:
+        '200':
+          description: Entity relations
+          headers:
+            Cache-Control: { schema: { type: string } }
+            X-Robots-Tag: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/CulturalRelation' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /assets/{assetId}/renditions/{profileCode}:
+    get:
+      tags: [Assets]
+      operationId: getAssetRendition
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: profileCode
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+      responses:
+        '200':
+          description: Asset bytes
+          headers:
+            Content-Type: { schema: { type: string } }
+            Content-Length: { schema: { type: integer, format: int64 } }
+            Cache-Control: { schema: { type: string } }
+            X-Robots-Tag: { schema: { type: string } }
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    EntityId:
+      name: entityId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Visibility:
+      name: visibility
+      in: query
+      schema: { type: string, enum: [public, internal], default: public }
+  responses:
+    Problem:
+      description: Problem Details response
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code, traceId]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string }
+        traceId: { type: string }
+    CreateUserRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, displayName, termsAccepted, privacyAccepted]
+      properties:
+        email: { type: string, format: email, maxLength: 320 }
+        password: { type: string, minLength: 10, maxLength: 128 }
+        displayName: { type: string, minLength: 2, maxLength: 128 }
+        termsAccepted: { type: boolean, const: true }
+        privacyAccepted: { type: boolean, const: true }
+    CreateSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 320 }
+        password: { type: string, minLength: 1, maxLength: 128 }
+        remember: { type: boolean, default: false }
+        deviceLabel: { type: string, maxLength: 255 }
+    UpdateUserRequest:
+      type: object
+      additionalProperties: false
+      required: [displayName]
+      properties:
+        displayName: { type: string, minLength: 2, maxLength: 128 }
+        locale: { type: string, enum: [zh-CN] }
+    User:
+      type: object
+      required: [id, email, emailVerified, displayName, locale, roles, permissions, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+        displayName: { type: string }
+        locale: { type: string }
+        roles: { type: array, items: { type: string } }
+        permissions: { type: array, items: { type: string } }
+        createdAt: { type: string, format: date-time }
+    AppearancePreferences:
+      type: object
+      additionalProperties: false
+      required: [themeMode, magneticCursorEnabled]
+      properties:
+        themeMode: { type: string, enum: [light, dark, system] }
+        magneticCursorEnabled: { type: boolean }
+    UserPreferences:
+      type: object
+      additionalProperties: false
+      required: [version, revision, appearance, updatedAt]
+      properties:
+        version: { type: integer, enum: [1] }
+        revision: { type: integer, minimum: 0 }
+        appearance: { $ref: '#/components/schemas/AppearancePreferences' }
+        updatedAt: { type: string, format: date-time }
+    UpdateUserPreferencesRequest:
+      type: object
+      additionalProperties: false
+      required: [appearance, expectedRevision]
+      properties:
+        appearance: { $ref: '#/components/schemas/AppearancePreferences' }
+        expectedRevision: { type: integer, minimum: 0 }
+    SessionSummary:
+      type: object
+      required: [id, deviceLabel, createdAt, expiresAt, current, revoked]
+      properties:
+        id: { type: string, format: uuid }
+        deviceLabel: { type: string }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        current: { type: boolean }
+        revoked: { type: boolean }
+    Authentication:
+      type: object
+      required: [accessToken, expiresIn, session, user]
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer, minimum: 1 }
+        session: { $ref: '#/components/schemas/SessionSummary' }
+        user: { $ref: '#/components/schemas/User' }
+    CulturalEntityType:
+      type: string
+      enum: [place, tradition, person, organization, play, play_version, cultural_character, cultural_object, craft_process, historical_event, heritage_project, cultural_event]
+    MediaSummary:
+      type: object
+      required: [assetId, profileCode, altText, rightsStatus]
+      properties:
+        assetId: { type: string, format: uuid }
+        profileCode: { type: string }
+        altText: { type: string }
+        caption: { type: string }
+        attribution: { type: string }
+        attributionUrl: { type: string, format: uri }
+        licenseCode: { type: string }
+        rightsStatus: { type: string }
+    CulturalEntitySummary:
+      type: object
+      required: [id, type, name, visibility, reviewStatus, media, dataGaps]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/CulturalEntityType' }
+        name: { type: string }
+        summary: { type: string }
+        visibility: { type: string, enum: [public, internal] }
+        reviewStatus: { type: string }
+        placeCode: { type: string }
+        traditionCode: { type: string }
+        mapRegionName: { type: string }
+        schoolCode: { type: string }
+        schoolName: { type: string }
+        periodCode: { type: string }
+        media: { type: array, items: { $ref: '#/components/schemas/MediaSummary' } }
+        dataGaps: { type: array, items: { type: string } }
+    CulturalObjectDetails:
+      type: object
+      properties:
+        dateLabel: { type: string }
+        cultureLabel: { type: string }
+        medium: { type: string }
+        dimensions: { type: string }
+        department: { type: string }
+        creditLine: { type: string }
+        holdingOrganization: { type: string }
+    PlaceDetails:
+      type: object
+      properties:
+        kind: { type: string }
+        standardCode: { type: string }
+        parentName: { type: string }
+    TraditionDetails:
+      type: object
+      properties:
+        code: { type: string }
+        primaryPlace: { type: string }
+        mapRegionName: { type: string }
+        schoolCode: { type: string }
+        schoolName: { type: string }
+        popularAreas: { type: string }
+        stylingFeatures: { type: string }
+        coloringFeatures: { type: string }
+        singingFeatures: { type: string }
+        representativePlays: { type: string }
+        heritageLevel: { type: string }
+        sourceNote: { type: string }
+    CraftDetails:
+      type: object
+      properties:
+        steps:
+          type: array
+          items:
+            type: object
+            required: [order, name]
+            properties:
+              order: { type: integer }
+              name: { type: string }
+              description: { type: string }
+    HistoricalDetails:
+      type: object
+      properties:
+        startYear: { type: integer }
+        endYear: { type: integer }
+        dateLabel: { type: string }
+        primaryPlace: { type: string }
+    EntityDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        culturalObject: { $ref: '#/components/schemas/CulturalObjectDetails' }
+        place: { $ref: '#/components/schemas/PlaceDetails' }
+        tradition: { $ref: '#/components/schemas/TraditionDetails' }
+        craft: { $ref: '#/components/schemas/CraftDetails' }
+        historical: { $ref: '#/components/schemas/HistoricalDetails' }
+    SourceSummary:
+      type: object
+      required: [id, title, type, verificationStatus]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        type: { type: string }
+        publisher: { type: string }
+        url: { type: string, format: uri }
+        licenseText: { type: string }
+        verificationStatus: { type: string }
+        locator: { type: string }
+    CulturalEntity:
+      allOf:
+        - $ref: '#/components/schemas/CulturalEntitySummary'
+        - type: object
+          required: [details, sources, relations]
+          properties:
+            details: { $ref: '#/components/schemas/EntityDetails' }
+            sources: { type: array, items: { $ref: '#/components/schemas/SourceSummary' } }
+            relations: { type: array, items: { $ref: '#/components/schemas/CulturalRelation' } }
+    CulturalRelation:
+      type: object
+      required: [id, direction, type, entity]
+      properties:
+        id: { type: string, format: uuid }
+        direction: { type: string, enum: [outgoing, incoming] }
+        type: { type: string }
+        entity: { $ref: '#/components/schemas/CulturalEntitySummary' }
+        source: { $ref: '#/components/schemas/SourceSummary' }
+    CulturalEntityPage:
+      type: object
+      required: [items, page, pageSize, total, visibility]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CulturalEntitySummary' } }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        visibility: { type: string, enum: [public, internal] }
+    DiscoveryEntry:
+      type: object
+      required: [type, label, count]
+      properties:
+        type: { $ref: '#/components/schemas/CulturalEntityType' }
+        label: { type: string }
+        count: { type: integer }
+    ContentDiscovery:
+      type: object
+      required: [visibility, entries, featured, publicationStatus]
+      properties:
+        visibility: { type: string, enum: [public, internal] }
+        entries: { type: array, items: { $ref: '#/components/schemas/DiscoveryEntry' } }
+        featured: { type: array, items: { $ref: '#/components/schemas/CulturalEntitySummary' } }
+        publicationStatus: { type: string, enum: [empty, available] }
