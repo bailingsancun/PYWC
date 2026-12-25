@@ -1,0 +1,246 @@
+# ===========================
+# Node.js / UniApp / Vue / Vite
+# ===========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+dist/
+dist-ssr/
+*.local
+.npm
+.yarn/
+.pnp.*
+
+# Vite
+.vite/
+vite.config.*.timestamp-*
+
+# UniApp
+unpackage/
+.hbuilderx/
+
+# ===========================
+# Java / Maven / Spring Boot
+# ===========================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Maven
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+
+# Compiled class files
+*.class
+__pycache__/
+*.py[cod]
+*.jar
+*.war
+*.ear
+*.nar
+
+# ===========================
+# IDE - IntelliJ IDEA
+# ===========================
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+
+# ===========================
+# IDE - VS Code
+# ===========================
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# ===========================
+# IDE - Eclipse
+# ===========================
+.classpath
+.project
+.settings/
+.metadata
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.loadpath
+.recommenders
+.externalToolBuilders/
+*.launch
+.factorypath
+.buildpath
+.target
+.tern-project
+.texlipse
+.springBeans
+.recommenders/
+.apt_generated/
+.apt_generated_test/
+
+# ===========================
+# Operating System
+# ===========================
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===========================
+# Environment & Secrets
+# ===========================
+.env
+.env.*
+!.env.example
+# AI 服务端 embedding 向量缓存（可重建，勿提交）
+.ai-embeddings.cache.json
+application-local.properties
+application-local.yml
+application-dev.properties
+application-dev.yml
+secrets.properties
+certs/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+*.jks
+*.keystore
+
+# ===========================
+# Logs
+# ===========================
+logs/
+*.log
+log/
+*.log.*
+
+# ===========================
+# Testing
+# ===========================
+coverage/
+*.lcov
+.nyc_output
+.cache
+
+# ===========================
+# Misc
+# ===========================
+.git/
+*.pid
+*.seed
+*.pid.lock
+.lock-wscript
+.grunt
+.eslintcache
+.stylelintcache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+.node_repl_history
+*.tgz
+.yarn-integrity
+.local-tools/
+.demo-run/
+
+# Claude Code 本地配置
+.claude/
+# ===========================
+# Cloud Shadow 项目特有排除项
+# ===========================
+# PPT 迭代版本和临时文件
+*.pptx
+~$*.pptx
+# 压缩包
+*.zip
+# 打包/导出目录
+ppt/
+pptx_edit_piying1/
+_yunshang_*/
+# 演示视频
+demo-video/
+
+# Canonical runtime asset storage is provisioned from the checked-in catalogs
+# and frozen legacy import. Keep the manifest, not the duplicated binaries.
+storage/assets/**
+!storage/assets/README.md
+
+# Root delivery materials
+PPTX/
+
+# ===========================
+# 大体积资源（不进入 GitHub，随离线素材包单独发送，见 本地部署指南.md）
+# ===========================
+assets/
+apps/web-3d/art-source/
+apps/web-3d/public/
+参赛材料/视频制作/
+参赛材料/视频材料/
+*.mp4
+*.wav
+*.webm
+*.mov
+*.glb
+# 一次性/敏感副本（.env.local 的临时上传副本）
+env.local.upload
+# 离线素材包（本地生成，分卷）
+离线素材包/
