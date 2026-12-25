@@ -148,6 +148,8 @@ Temporary Items
 .env
 .env.*
 !.env.example
+!.env.server.example
+!.env.demo.example
 # AI 服务端 embedding 向量缓存（可重建，勿提交）
 .ai-embeddings.cache.json
 application-local.properties
@@ -230,7 +232,7 @@ PPTX/
 # ===========================
 # 大体积资源（不进入 GitHub，随离线素材包单独发送，见 本地部署指南.md）
 # ===========================
-assets/
+/assets/
 apps/web-3d/art-source/
 apps/web-3d/public/
 参赛材料/视频制作/
