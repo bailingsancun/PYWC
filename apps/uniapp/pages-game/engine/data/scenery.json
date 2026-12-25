@@ -1,0 +1,135 @@
+{
+  "kind": "scenery",
+  "title": "战场场景与道具组件库（砌末）",
+  "pieces": [
+    {
+      "name": "citywall",
+      "file": "assets/citywall.png",
+      "size": [
+        342,
+        310
+      ],
+      "role": "城楼城墙 · 远景 / 攻城戏背景"
+    },
+    {
+      "name": "hill",
+      "file": "assets/hill.png",
+      "size": [
+        298,
+        259
+      ],
+      "role": "山石 · 中景遮挡 / 伏兵"
+    },
+    {
+      "name": "pine",
+      "file": "assets/pine.png",
+      "size": [
+        978,
+        977
+      ],
+      "role": "松树 · 中景植物（v2 重生成，墨绿针叶）"
+    },
+    {
+      "name": "tent",
+      "file": "assets/tent.png",
+      "size": [
+        335,
+        351
+      ],
+      "role": "军帐 · 营寨场景"
+    },
+    {
+      "name": "banner",
+      "file": "assets/banner.png",
+      "size": [
+        162,
+        448
+      ],
+      "role": "军旗 · 营寨 / 点将台标识"
+    },
+    {
+      "name": "cloud",
+      "file": "assets/cloud.png",
+      "size": [
+        419,
+        220
+      ],
+      "role": "云纹 · 天空 / 转场"
+    },
+    {
+      "name": "fire",
+      "file": "assets/fire.png",
+      "size": [
+        239,
+        323
+      ],
+      "role": "火焰 · 火攻 / 烧营特效"
+    },
+    {
+      "name": "black_mist",
+      "file": "assets/black_mist.png",
+      "size": [
+        1448,
+        889
+      ],
+      "role": "黑雾 · 徐鸿儒遁形 / 手推云片遮幕",
+      "anchors": {
+        "base": [
+          0.5,
+          1.0
+        ],
+        "center": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "name": "arrow",
+      "file": "assets/arrow.png",
+      "size": [
+        1323,
+        139
+      ],
+      "role": "流矢 · 飞行道具",
+      "anchors": {
+        "tip": [
+          0.0,
+          0.5
+        ],
+        "nock": [
+          1.0,
+          0.5
+        ]
+      },
+      "heading": "left"
+    },
+    {
+      "name": "pavilion",
+      "file": "assets/pavilion.png",
+      "size": [
+        360,
+        408
+      ],
+      "role": "楼台 · 廊阁高台（下方可穿过，跃上后可在台面行走）"
+    },
+    {
+      "name": "barricade",
+      "file": "assets/barricade.png",
+      "size": [
+        288,
+        864
+      ],
+      "role": "拒马 · 高木栅障碍（跳上/蹬墙跳越过）"
+    },
+    {
+      "name": "barricadeLow",
+      "file": "assets/barricade_low.png",
+      "size": [
+        240,
+        408
+      ],
+      "role": "矮拒马 · 战斗场景陷阱障碍（主角可跳上/跳过，小兵与 Boss 会翻越）"
+    }
+  ]
+}

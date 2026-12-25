@@ -1,0 +1,47 @@
+<svg width="200" height="150" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="200" height="150" fill="#F0F8F0" rx="10"/>
+  
+  <!-- 古代卷轴和文字 -->
+  <g>
+    <!-- 卷轴 -->
+    <rect x="40" y="40" width="120" height="70" fill="#F4E4C1" rx="5" stroke="#8B4513" stroke-width="1"/>
+    <!-- 卷轴边框 -->
+    <rect x="45" y="45" width="110" height="60" fill="none" stroke="#654321" stroke-width="1"/>
+    
+    <!-- 古代文字（象形文字风格） -->
+    <g fill="#2F4F2F" opacity="0.8">
+      <rect x="55" y="55" width="8" height="6" rx="1"/>
+      <rect x="67" y="55" width="8" height="6" rx="1"/>
+      <rect x="79" y="55" width="8" height="6" rx="1"/>
+      
+      <rect x="55" y="65" width="8" height="6" rx="1"/>
+      <rect x="67" y="65" width="8" height="6" rx="1"/>
+      <rect x="79" y="65" width="8" height="6" rx="1"/>
+      
+      <rect x="55" y="75" width="8" height="6" rx="1"/>
+      <rect x="67" y="75" width="8" height="6" rx="1"/>
+      <rect x="79" y="75" width="8" height="6" rx="1"/>
+      
+      <rect x="95" y="55" width="8" height="6" rx="1"/>
+      <rect x="107" y="55" width="8" height="6" rx="1"/>
+      <rect x="119" y="55" width="8" height="6" rx="1"/>
+      
+      <rect x="95" y="65" width="8" height="6" rx="1"/>
+      <rect x="107" y="65" width="8" height="6" rx="1"/>
+      <rect x="119" y="65" width="8" height="6" rx="1"/>
+    </g>
+    
+    <!-- 卷轴轴心 -->
+    <circle cx="40" cy="75" r="3" fill="#8B4513"/>
+    <circle cx="160" cy="75" r="3" fill="#8B4513"/>
+  </g>
+  
+  <!-- 装饰性元素 -->
+  <circle cx="25" cy="25" r="7" fill="#228B22" opacity="0.5"/>
+  <circle cx="175" cy="30" r="5" fill="#32CD32" opacity="0.5"/>
+  <circle cx="100" cy="15" r="8" fill="#90EE90" opacity="0.5"/>
+  
+  <!-- 标题文字 -->
+  <text x="100" y="130" text-anchor="middle" font-family="serif" font-size="16" fill="#2F4F2F" font-weight="bold">历史文化</text>
+</svg>

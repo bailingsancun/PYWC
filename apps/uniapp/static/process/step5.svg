@@ -1,0 +1,41 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="120" height="120" fill="#F5E6D3" rx="15"/>
+  
+  <!-- 皮影人物 -->
+  <g transform="translate(60, 50)">
+    <!-- 身体 -->
+    <ellipse cx="0" cy="0" rx="12" ry="18" fill="#D2B48C" stroke="#8B4513" stroke-width="1"/>
+    <!-- 头部 -->
+    <circle cx="0" cy="-20" r="8" fill="#D2B48C" stroke="#8B4513" stroke-width="1"/>
+    <!-- 手臂 -->
+    <line x1="-8" y1="-5" x2="-15" y2="5" stroke="#654321" stroke-width="2"/>
+    <line x1="8" y1="-5" x2="15" y2="5" stroke="#654321" stroke-width="2"/>
+    <!-- 腿部 -->
+    <line x1="-5" y1="15" x2="-8" y2="25" stroke="#654321" stroke-width="2"/>
+    <line x1="5" y1="15" x2="8" y2="25" stroke="#654321" stroke-width="2"/>
+    
+    <!-- 连接点 -->
+    <circle cx="-8" cy="-5" r="1.5" fill="#8B4513"/>
+    <circle cx="8" cy="-5" r="1.5" fill="#8B4513"/>
+    <circle cx="-5" cy="15" r="1.5" fill="#8B4513"/>
+    <circle cx="5" cy="15" r="1.5" fill="#8B4513"/>
+  </g>
+  
+  <!-- 操纵杆 -->
+  <line x1="60" y1="75" x2="60" y2="95" stroke="#654321" stroke-width="3"/>
+  <circle cx="60" cy="95" r="3" fill="#8B4513"/>
+  
+  <!-- 细线连接 -->
+  <line x1="60" y1="75" x2="52" y2="45" stroke="#666" stroke-width="1" opacity="0.8"/>
+  <line x1="60" y1="75" x2="68" y2="45" stroke="#666" stroke-width="1" opacity="0.8"/>
+  <line x1="60" y1="75" x2="60" y2="55" stroke="#666" stroke-width="1" opacity="0.8"/>
+  
+  <!-- 装饰元素 -->
+  <circle cx="15" cy="15" r="2" fill="#D2691E" opacity="0.6"/>
+  <circle cx="105" cy="15" r="3" fill="#D2691E" opacity="0.6"/>
+  
+  <!-- 步骤编号背景 -->
+  <circle cx="90" cy="90" r="12" fill="#8B4513"/>
+  <text x="90" y="95" text-anchor="middle" font-family="serif" font-size="14" fill="white" font-weight="bold">5</text>
+</svg>

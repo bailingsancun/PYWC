@@ -1,0 +1,71 @@
+:root {
+  --cs-sys-color-primary: #8b2e2e;
+  --cs-sys-color-on-primary: #ffffff;
+  --cs-sys-color-primary-container: #f0d7d2;
+  --cs-sys-color-on-primary-container: #4a1012;
+  --cs-sys-color-secondary: #315c56;
+  --cs-sys-color-on-secondary: #ffffff;
+  --cs-sys-color-secondary-container: #d8e7e2;
+  --cs-sys-color-on-secondary-container: #123a35;
+  --cs-sys-color-tertiary: #8a6b28;
+  --cs-sys-color-on-tertiary: #ffffff;
+  --cs-sys-color-tertiary-container: #f1e2b8;
+  --cs-sys-color-on-tertiary-container: #332500;
+  --cs-sys-color-surface: #f8f3e8;
+  --cs-sys-color-background: #f8f3e8;
+  --cs-sys-color-on-background: #171413;
+  --cs-sys-color-surface-dim: #ddd8cf;
+  --cs-sys-color-surface-bright: #fff8f3;
+  --cs-sys-color-surface-container-lowest: #ffffff;
+  --cs-sys-color-surface-container-low: #f8f1e9;
+  --cs-sys-color-surface-low: #f2ecdf;
+  --cs-sys-color-surface-container: #ebe3d4;
+  --cs-sys-color-surface-container-high: #e8e0d8;
+  --cs-sys-color-surface-container-highest: #e2dad2;
+  --cs-sys-color-surface-high: #dfd5c4;
+  --cs-sys-color-on-surface: #171413;
+  --cs-sys-color-on-surface-variant: #59514b;
+  --cs-sys-color-outline: #7d736b;
+  --cs-sys-color-outline-variant: #cbc0b1;
+  --cs-sys-color-error: #ba1a1a;
+  --cs-sys-color-on-error: #ffffff;
+  --cs-sys-color-error-container: #ffdad6;
+  --cs-sys-color-on-error-container: #410002;
+  --cs-sys-color-stage: #171413;
+  --cs-sys-color-stage-container: #25201e;
+  --cs-sys-color-on-stage: #f8f3e8;
+  --cs-sys-color-on-stage-variant: #d5c9b9;
+  --cs-sys-color-stage-primary: #e4c98a;
+  --cs-sys-color-shadow-gold: #e4c98a;
+  --cs-sys-color-gold-line: #c8a75e;
+  --cs-sys-color-jade: #315c56;
+  --cs-sys-color-deep-jade: #244b46;
+
+  --cs-sys-font-display: "ZCOOL XiaoWei", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+  --cs-sys-font-body: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+
+  --cs-sys-space-1: 4px;
+  --cs-sys-space-2: 8px;
+  --cs-sys-space-3: 12px;
+  --cs-sys-space-4: 16px;
+  --cs-sys-space-5: 24px;
+  --cs-sys-space-6: 32px;
+  --cs-sys-space-7: 48px;
+  --cs-sys-space-8: 64px;
+  --cs-sys-space-9: 96px;
+
+  --cs-sys-radius-small: 8px;
+  --cs-sys-radius-medium: 12px;
+  --cs-sys-radius-large: 16px;
+  --cs-sys-radius-extra-large: 28px;
+  --cs-sys-radius-full: 999px;
+
+  --cs-sys-elevation-1: 0 1px 3px rgba(23, 20, 19, 0.12), 0 1px 2px rgba(23, 20, 19, 0.08);
+  --cs-sys-elevation-2: 0 3px 12px rgba(23, 20, 19, 0.14), 0 1px 4px rgba(23, 20, 19, 0.08);
+  --cs-sys-elevation-3: 0 12px 32px rgba(23, 20, 19, 0.18), 0 3px 8px rgba(23, 20, 19, 0.08);
+
+  --cs-sys-motion-fast: 120ms;
+  --cs-sys-motion-standard: 200ms;
+  --cs-sys-motion-emphasized: 320ms;
+  --cs-sys-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}

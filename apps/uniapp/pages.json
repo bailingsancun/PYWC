@@ -1,0 +1,108 @@
+{
+  "pages": [
+    {
+      "path": "pages-v2/index/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "皮影云幕"
+      }
+    },
+    {
+      "path": "pages-v2/select/select",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "地图寻影"
+      }
+    },
+    {
+      "path": "pages-v2/display/display",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "皮影展示"
+      }
+    },
+    {
+      "path": "pages-v2/process/process",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "工艺流程"
+      }
+    },
+    {
+      "path": "pages-v2/interactive/interactive",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "光影互动"
+      }
+    },
+    {
+      "path": "pages-v2/quiz/quiz",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "知识挑战"
+      }
+    },
+    {
+      "path": "pages-v2/history/history",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "光影溯源"
+      }
+    },
+    {
+      "path": "pages-v2/school/school",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "地域流派"
+      }
+    },
+    {
+      "path": "pages-v2/curtain/curtain",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "身入影幕",
+        "pageOrientation": "landscape"
+      }
+    },
+    {
+      "path": "pages-v2/entry/entry",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "扫码入馆"
+      }
+    },
+    {
+      "path": "pages-v2/profile/profile",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的"
+      }
+    }
+  ],
+  "subPackages": [
+    {
+      "root": "pages-game",
+      "pages": [
+        {
+          "path": "game/game",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "决战黄河渡",
+            "pageOrientation": "landscape",
+            "disableScroll": true
+          }
+        }
+      ]
+    }
+  ],
+  "globalStyle": {
+    "pageOrientation": "portrait",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "皮影云幕",
+    "navigationBarBackgroundColor": "#3E2723",
+    "backgroundColor": "#3E2723",
+    "app-plus": {
+      "background": "#3E2723"
+    }
+  }
+}

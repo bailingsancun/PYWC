@@ -1,0 +1,73 @@
+{
+    "name" : "皮影云幕",
+    "appid" : "wxed954674ad9b4ebb",
+    "description" : "皮影云幕 · 非遗皮影 AI 数字展馆",
+    "versionName" : "1.0.0",
+    "versionCode" : "100",
+    "transformPx" : false,
+    "app-plus" : {
+        /* 5+App特有相关 */
+        "usingComponents" : true,
+        "nvueCompiler" : "uni-app",
+        "nvueStyleCompiler" : "uni-app",
+        "splashscreen" : {
+            "alwaysShowBeforeRender" : true,
+            "waiting" : true,
+            "autoclose" : true,
+            "delay" : 0
+        },
+        "modules" : {},
+        /* 模块配置 */
+        "distribute" : {
+            /* 应用发布信息 */
+            "android" : {
+                /* android打包配置 */
+                "permissions" : [
+                    "<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
+                    "<uses-permission android:name=\"android.permission.VIBRATE\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_LOGS\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera.autofocus\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>",
+                    "<uses-permission android:name=\"android.permission.GET_ACCOUNTS\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CHANGE_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>",
+                    "<uses-permission android:name=\"android.permission.FLASHLIGHT\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
+                ]
+            },
+            "ios" : {},
+            /* ios打包配置 */
+            "sdkConfigs" : {}
+        }
+    },
+    /* SDK配置 */
+    "quickapp" : {},
+    /* 快应用特有相关 */
+    "mp-weixin" : {
+        /* 小程序特有相关 */
+        "appid" : "wxed954674ad9b4ebb",
+        "lazyCodeLoading" : "requiredComponents",
+        "setting" : {
+            "urlCheck" : false
+        },
+        "usingComponents" : true
+        /*
+         * 语音转文字 / 文本朗读（生产环境）：
+         * 小程序原生无 Web Speech，需「微信同声传译」插件 WechatSI。
+         * 步骤：1) 用真实 appid 在 mp.weixin.qq.com「设置-第三方设置-插件管理」添加 AppID wx069ba97219f66d99；
+         *       2) 取消下面 plugins 注释并填入获准的版本号；3) 重新编译。
+         * 开发者工具 tourist 模式无法使用插件，adapters/speech.js 已运行期降级：
+         *   朗读 → innerAudioContext 播放公共 TTS；识别 → 隐藏「语」按钮并提示键盘输入。
+         * "plugins" : {
+         *     "WechatSI" : { "version" : "0.3.6", "provider" : "wx069ba97219f66d99" }
+         * }
+         */
+    },
+    "vueVersion" : "3",
+    "fallbackLocale" : "en"
+}
