@@ -1,0 +1,888 @@
+import math
+from pathlib import Path
+
+import bpy
+import mathutils
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_PATH = ROOT / "public" / "assets" / "models" / "cloud-shadow-v12-full-gallery.glb"
+BLEND_PATH = ROOT / "public" / "assets" / "blender" / "cloud-shadow-v12-full-gallery.blend"
+SHOT_DIR = ROOT / "qa-screenshots"
+
+
+def three_loc(value):
+    x, y, z = value
+    return (x, -z, y)
+
+
+def three_dims(value):
+    x, y, z = value
+    return (x, z, y)
+
+
+def three_vec(value):
+    return mathutils.Vector(three_loc(value))
+
+
+def create_collection(name):
+    collection = bpy.data.collections.new(name)
+    bpy.context.scene.collection.children.link(collection)
+    return collection
+
+
+def link_to(collection, obj):
+    for existing in obj.users_collection:
+        existing.objects.unlink(obj)
+    collection.objects.link(obj)
+    return obj
+
+
+def mat_principled(name, color, roughness=0.72, metallic=0.0, alpha=1.0, emission=None, emission_strength=0.0):
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    material.diffuse_color = color
+    material.blend_method = "BLEND" if alpha < 1 else "OPAQUE"
+    material.use_screen_refraction = alpha < 1
+    material.show_transparent_back = True
+
+    principled = material.node_tree.nodes.get("Principled BSDF")
+    if principled:
+        if "Base Color" in principled.inputs:
+            principled.inputs["Base Color"].default_value = color
+        if "Alpha" in principled.inputs:
+            principled.inputs["Alpha"].default_value = alpha
+        if "Roughness" in principled.inputs:
+            principled.inputs["Roughness"].default_value = roughness
+        if "Metallic" in principled.inputs:
+            principled.inputs["Metallic"].default_value = metallic
+        if emission:
+            if "Emission Color" in principled.inputs:
+                principled.inputs["Emission Color"].default_value = emission
+            if "Emission Strength" in principled.inputs:
+                principled.inputs["Emission Strength"].default_value = emission_strength
+    return material
+
+
+def assign(obj, material):
+    obj.data.materials.clear()
+    obj.data.materials.append(material)
+    return obj
+
+
+def add_box(name, pos, size, material, yaw=0.0, bevel=0.0, collection=None, shadow=True):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=three_loc(pos), rotation=(0, 0, 0))
+    obj = bpy.context.object
+    obj.name = name
+    obj.data.name = f"{name}_mesh"
+    obj.dimensions = three_dims(size)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    obj.rotation_euler[2] = yaw
+    assign(obj, material)
+    if hasattr(obj, "visible_shadow"):
+        obj.visible_shadow = shadow
+    elif hasattr(obj, "cast_shadow"):
+        obj.cast_shadow = shadow
+    obj.hide_select = False
+    if bevel > 0:
+        mod = obj.modifiers.new("small real edge bevel", "BEVEL")
+        mod.width = bevel
+        mod.segments = 3 if bevel > 0.06 else 2
+        mod.affect = "EDGES"
+        obj.modifiers.new("weighted museum normals", "WEIGHTED_NORMAL")
+    if collection:
+        link_to(collection, obj)
+    return obj
+
+
+def add_cylinder(name, pos, radius, height, material, vertices=96, bevel=0.0, collection=None):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=height, location=three_loc(pos))
+    obj = bpy.context.object
+    obj.name = name
+    obj.data.name = f"{name}_mesh"
+    assign(obj, material)
+    if bevel > 0:
+        mod = obj.modifiers.new("soft cylinder rim", "BEVEL")
+        mod.width = bevel
+        mod.segments = 3
+        mod.affect = "EDGES"
+        obj.modifiers.new("weighted normals", "WEIGHTED_NORMAL")
+    if collection:
+        link_to(collection, obj)
+    return obj
+
+
+def add_torus(name, pos, major_radius, minor_radius, material, collection=None, major_segments=160, minor_segments=10):
+    bpy.ops.mesh.primitive_torus_add(
+        major_segments=major_segments,
+        minor_segments=minor_segments,
+        major_radius=major_radius,
+        minor_radius=minor_radius,
+        location=three_loc(pos),
+    )
+    obj = bpy.context.object
+    obj.name = name
+    obj.data.name = f"{name}_mesh"
+    assign(obj, material)
+    obj.modifiers.new("soft ring normals", "WEIGHTED_NORMAL")
+    if collection:
+        link_to(collection, obj)
+    return obj
+
+
+def add_plane_mesh(name, three_points, material, collection=None, double_sided=True):
+    mesh = bpy.data.meshes.new(f"{name}_mesh")
+    verts = [three_loc(p) for p in three_points]
+    mesh.from_pydata(verts, [], [tuple(range(len(verts)))])
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    assign(obj, material)
+    if double_sided:
+        material.use_nodes = True
+    if collection:
+        link_to(collection, obj)
+    return obj
+
+
+def add_empty(name, pos, yaw=0.0, collection=None, extras=None, empty_type="PLAIN_AXES", size=0.7):
+    empty = bpy.data.objects.new(name, None)
+    empty.empty_display_type = empty_type
+    empty.empty_display_size = size
+    empty.location = three_loc(pos)
+    empty.rotation_euler = (0, 0, yaw)
+    if extras:
+        for key, value in extras.items():
+            empty[key] = value
+    bpy.context.collection.objects.link(empty)
+    if collection:
+        link_to(collection, empty)
+    return empty
+
+
+def add_anchor(name, pos, yaw, zone_id, slot_type, slot_index, collection):
+    return add_empty(
+        name,
+        pos,
+        yaw=yaw,
+        collection=collection,
+        size=0.42,
+        extras={
+            "zoneId": zone_id,
+            "slotType": slot_type,
+            "slotIndex": slot_index,
+            "v12Role": "backendDynamicContentAnchor",
+        },
+    )
+
+
+def add_nav(name, pos, yaw, pitch, nav_type, collection):
+    return add_empty(
+        name,
+        pos,
+        yaw=yaw,
+        collection=collection,
+        size=0.62,
+        extras={"yaw": yaw, "pitch": pitch, "navType": nav_type, "v12Role": "runtimeNavigationPoint"},
+    )
+
+
+def add_zone(name, zone_id, center, size, collection, material):
+    obj = add_box(name, center, size, material, collection=collection, shadow=False)
+    obj["zoneId"] = zone_id
+    obj["preloadRadius"] = 45
+    obj["activeRadius"] = 20
+    obj["releaseRadius"] = 70
+    obj["v12Role"] = "runtimeZoneProxy"
+    return obj
+
+
+def add_collision(name, center, size, collection, material):
+    obj = add_box(name, center, size, material, collection=collection, shadow=False)
+    obj["collisionType"] = "box"
+    obj["v12Role"] = "runtimeCollisionProxyHiddenByFrontend"
+    return obj
+
+
+def add_label(name, text, pos, size, material, yaw=0.0, collection=None, align="CENTER"):
+    bpy.ops.object.text_add(location=three_loc(pos), rotation=(math.radians(90), 0, yaw))
+    obj = bpy.context.object
+    obj.name = name
+    obj.data.name = f"{name}_curve"
+    obj.data.body = text
+    obj.data.align_x = align
+    obj.data.align_y = "CENTER"
+    obj.data.size = size
+    obj.data.extrude = 0.01
+    assign(obj, material)
+    if collection:
+        link_to(collection, obj)
+    return obj
+
+
+def point_at(obj, target):
+    direction = three_vec(target) - obj.location
+    obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+
+
+def setup_scene():
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete()
+
+    bpy.context.scene.unit_settings.system = "METRIC"
+    bpy.context.scene.render.resolution_x = 1600
+    bpy.context.scene.render.resolution_y = 900
+    bpy.context.scene.render.film_transparent = False
+    for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE", "CYCLES"):
+        try:
+            bpy.context.scene.render.engine = engine
+            break
+        except Exception:
+            continue
+    if hasattr(bpy.context.scene, "eevee"):
+        if hasattr(bpy.context.scene.eevee, "taa_render_samples"):
+            bpy.context.scene.eevee.taa_render_samples = 64
+        if hasattr(bpy.context.scene.eevee, "use_bloom"):
+            bpy.context.scene.eevee.use_bloom = True
+    bpy.context.scene.view_settings.view_transform = "Filmic"
+    bpy.context.scene.view_settings.look = "Medium High Contrast"
+    bpy.context.scene.view_settings.exposure = 0
+    bpy.context.scene.view_settings.gamma = 1
+
+
+def build_materials():
+    return {
+        "stone_floor": mat_principled("V12 warm grey stone floor - procedural", (0.42, 0.42, 0.39, 1), 0.86),
+        "dark_stone": mat_principled("V12 honed dark stone - procedural", (0.12, 0.13, 0.13, 1), 0.78),
+        "cream_wall": mat_principled("V12 warm ivory plaster wall - procedural", (0.78, 0.73, 0.64, 1), 0.82),
+        "shadow_wall": mat_principled("V12 deep umber shadow wall - procedural", (0.17, 0.13, 0.1, 1), 0.8),
+        "wood": mat_principled("V12 smoked walnut dark wood - procedural", (0.19, 0.105, 0.055, 1), 0.62),
+        "wood_light": mat_principled("V12 oiled warm wood edge - procedural", (0.48, 0.25, 0.11, 1), 0.55),
+        "black_steel": mat_principled("V12 satin black steel - procedural", (0.01, 0.012, 0.013, 1), 0.42, 0.78),
+        "brass": mat_principled("V12 brushed brass inlay - procedural", (0.88, 0.62, 0.28, 1), 0.34, 0.72),
+        "glass": mat_principled("V12 frosted museum glass - procedural", (0.72, 0.9, 0.92, 0.34), 0.18, 0, 0.34),
+        "screen": mat_principled("V12 translucent shadow screen - procedural", (0.94, 0.86, 0.66, 0.34), 0.48, 0, 0.34, (1.0, 0.74, 0.38, 1), 0.08),
+        "lantern": mat_principled("V12 warm square lantern diffuser - procedural", (1.0, 0.82, 0.48, 0.78), 0.32, 0, 0.78, (1.0, 0.64, 0.28, 1), 1.6),
+        "cyan": mat_principled("V12 restrained cyan projection glass - procedural", (0.08, 0.78, 0.88, 0.16), 0.34, 0, 0.16, (0.0, 0.62, 0.82, 1), 0.18),
+        "warm_light": mat_principled("V12 warm integrated light strip - procedural", (1.0, 0.78, 0.44, 1), 0.24, 0, 1, (1.0, 0.58, 0.24, 1), 2.2),
+        "cyan_light": mat_principled("V12 low cyan media glow - procedural", (0.04, 0.72, 0.86, 1), 0.28, 0, 1, (0.0, 0.62, 0.82, 1), 0.95),
+        "craft_clay": mat_principled("V12 craft clay leather warm exhibit backing - procedural", (0.52, 0.27, 0.13, 1), 0.68),
+        "regions_teal": mat_principled("V12 muted regional teal lacquer - procedural", (0.05, 0.24, 0.25, 1), 0.62),
+        "characters_plum": mat_principled("V12 deep plum character gallery fabric - procedural", (0.18, 0.055, 0.11, 1), 0.76),
+        "archive_paper": mat_principled("V12 archive warm paper and linen - procedural", (0.66, 0.56, 0.42, 1), 0.82),
+        "ai_dark": mat_principled("V12 quiet black glass AI station - procedural", (0.02, 0.045, 0.05, 1), 0.38, 0.28),
+        "transparent_proxy": mat_principled("V12 transparent runtime proxy material", (0.0, 0.0, 0.0, 0.0), 1, 0, 0.0),
+    }
+
+
+def add_wall_display_bay(prefix, pos, width, height, material_panel, mats, collection, yaw=0.0, index=1):
+    add_box(f"{prefix}_black_steel_frame_{index:02d}", pos, [width + 0.38, height + 0.34, 0.28], mats["black_steel"], yaw=yaw, collection=collection, bevel=0.018)
+    add_box(f"{prefix}_media_shadow_panel_{index:02d}", [pos[0], pos[1], pos[2] - 0.04], [width, height, 0.08], material_panel, yaw=yaw, collection=collection, bevel=0.012)
+    add_box(f"{prefix}_warm_caption_rail_{index:02d}", [pos[0], pos[1] - height * 0.42, pos[2] + 0.12], [width * 0.72, 0.08, 0.08], mats["warm_light"], yaw=yaw, collection=collection, bevel=0.004)
+    return pos
+
+
+def add_table_vitrine(prefix, pos, size, mats, collection, yaw=0.0, index=1):
+    add_box(f"{prefix}_walnut_plinth_{index:02d}", [pos[0], 0.62, pos[2]], [size[0], 0.95, size[1]], mats["wood"], yaw=yaw, collection=collection, bevel=0.05)
+    add_box(f"{prefix}_frosted_glass_case_{index:02d}", [pos[0], 1.35, pos[2]], [size[0] - 0.44, 0.82, size[1] - 0.42], mats["glass"], yaw=yaw, collection=collection, bevel=0.045)
+    add_box(f"{prefix}_brass_case_lip_{index:02d}", [pos[0], 1.82, pos[2]], [size[0] - 0.3, 0.08, size[1] - 0.3], mats["brass"], yaw=yaw, collection=collection, bevel=0.01)
+
+
+def add_track_lights(prefix, positions, mats, ceiling, yaw=0.0):
+    for i, pos in enumerate(positions):
+        add_box(f"{prefix}_black_track_rail_{i+1:02d}", pos, [5.4, 0.08, 0.12], mats["black_steel"], yaw=yaw, collection=ceiling)
+        for j in range(3):
+            add_box(
+                f"{prefix}_adjustable_spot_{i+1:02d}_{j+1}",
+                [pos[0] - 1.7 + j * 1.7, pos[1] - 0.24, pos[2] - 0.44],
+                [0.26, 0.2, 0.26],
+                mats["warm_light"],
+                yaw=yaw + 0.28,
+                collection=ceiling,
+                bevel=0.028,
+            )
+
+
+def add_floor_stop(prefix, points, mats, collection):
+    for i, p in enumerate(points):
+        add_cylinder(f"{prefix}_brass_stopping_point_{i+1:02d}", [p[0], 0.096, p[1]], 0.46, 0.024, mats["brass"], vertices=40, collection=collection)
+
+
+def build_craft_zone(mats, collections):
+    craft = collections["Craft"]
+    ceiling = collections["Ceiling"]
+
+    add_box("V12_craft_workshop_dark_stone_floor", [50, 0.022, 42], [56, 0.06, 38], mats["dark_stone"], collection=craft, bevel=0.018)
+    add_box("V12_craft_north_ivory_process_wall", [50, 2.55, 60.4], [54, 5.1, 0.72], mats["cream_wall"], collection=craft, bevel=0.02)
+    add_box("V12_craft_east_walnut_tool_wall", [78.4, 2.45, 42], [0.72, 4.9, 32], mats["wood"], collection=craft, bevel=0.02)
+    add_box("V12_craft_entry_black_steel_threshold", [22.8, 2.2, 42], [0.62, 4.4, 18], mats["black_steel"], collection=craft, bevel=0.02)
+    add_label("V12_craft_zone_number", "03", [25.0, 3.85, 53.2], 1.1, mats["brass"], yaw=math.pi / 2, collection=craft)
+    add_label("V12_craft_zone_title", "CRAFT PROCESS", [25.0, 2.55, 53.2], 0.45, mats["brass"], yaw=math.pi / 2, collection=craft)
+
+    steps = ["SELECT", "PREP", "DRAFT", "TRANSFER", "CARVE", "PAINT", "FINISH", "ASSEMBLE"]
+    for i, label in enumerate(steps):
+        row = i // 4
+        col = i % 4
+        x = 34 + col * 8.2
+        z = 51 - row * 12
+        add_table_vitrine("V12_craft_step_vitrine", [x, 0, z], [5.0, 2.5], mats, craft, yaw=0.02 * (col - 1.5), index=i + 1)
+        add_wall_display_bay("V12_craft_wall_process_panel", [x, 2.75, 59.88], 5.6, 3.0, mats["craft_clay"], mats, craft, yaw=math.pi, index=i + 1)
+        add_label(f"V12_craft_step_label_{i+1:02d}", label, [x, 1.15, z - 1.55], 0.26, mats["brass"], collection=craft)
+
+    for i in range(6):
+        x = 34 + (i % 3) * 10
+        z = 36 - (i // 3) * 7
+        add_box(f"V12_craft_material_drawer_cabinet_{i+1:02d}", [x, 0.72, z], [4.6, 1.15, 2.0], mats["wood"], collection=craft, bevel=0.04)
+        add_box(f"V12_craft_material_frosted_sample_lid_{i+1:02d}", [x, 1.38, z], [4.2, 0.12, 1.64], mats["glass"], collection=craft, bevel=0.025)
+
+    for i, z in enumerate([55, 49, 43, 37, 31]):
+        add_box(f"V12_craft_tool_wall_black_pinrail_{i+1:02d}", [77.93, 2.1 + i * 0.34, z], [0.08, 0.08, 4.4], mats["black_steel"], collection=craft)
+    add_track_lights("V12_craft", [[36, 5.22, 56], [50, 5.22, 56], [64, 5.22, 56], [50, 5.22, 36]], mats, ceiling)
+    add_floor_stop("V12_craft", [(34, 49), (48, 49), (62, 49), (42, 36), (58, 36)], mats, craft)
+
+
+def build_regions_zone(mats, collections):
+    regions = collections["Regions"]
+    ceiling = collections["Ceiling"]
+
+    add_box("V12_regions_muted_teal_map_floor", [62, 0.022, 6], [45, 0.06, 32], mats["regions_teal"], collection=regions, bevel=0.018)
+    add_box("V12_regions_curved_map_black_backwall", [62, 2.65, -10.8], [37, 5.3, 0.72], mats["black_steel"], collection=regions, bevel=0.02)
+    add_box("V12_regions_large_frosted_china_map_screen", [62, 2.85, -10.22], [25, 4.0, 0.08], mats["glass"], collection=regions, bevel=0.02)
+    add_box("V12_regions_warm_map_lower_light", [62, 0.86, -9.96], [22, 0.08, 0.08], mats["warm_light"], collection=regions)
+    add_label("V12_regions_zone_number", "02", [42.5, 3.6, 19.7], 1.05, mats["brass"], yaw=-math.pi / 2, collection=regions)
+    add_label("V12_regions_zone_title", "REGIONAL SCHOOLS", [42.5, 2.4, 19.7], 0.42, mats["brass"], yaw=-math.pi / 2, collection=regions)
+
+    branch_positions = [
+        [48, 2.45, 17], [57, 2.45, 17], [66, 2.45, 17], [75, 2.45, 17],
+        [48, 2.45, 9], [57, 2.45, 9], [66, 2.45, 9], [75, 2.45, 9],
+    ]
+    for i, pos in enumerate(branch_positions):
+        add_wall_display_bay("V12_regions_branch_school_lightbox", pos, 5.6, 3.0, mats["screen"], mats, regions, yaw=math.pi, index=i + 1)
+        add_box(f"V12_regions_branch_low_artifact_case_{i+1:02d}", [pos[0], 0.72, pos[2] - 2.25], [4.6, 0.9, 1.45], mats["wood"], collection=regions, bevel=0.035)
+
+    for i, angle in enumerate([-55, -35, -15, 10, 30, 50]):
+        rad = math.radians(angle)
+        x = 62 + math.sin(rad) * 13.5
+        z = 2 + math.cos(rad) * 8.5
+        add_box(f"V12_regions_low_topographic_display_slab_{i+1:02d}", [x, 0.64, z], [3.7, 0.58, 1.6], mats["dark_stone"], yaw=-rad * 0.5, collection=regions, bevel=0.035)
+        add_box(f"V12_regions_cyan_school_path_line_{i+1:02d}", [x, 1.0, z], [3.1, 0.035, 0.06], mats["cyan_light"], yaw=-rad * 0.5, collection=regions)
+
+    add_plane_mesh(
+        "V12_regions_subtle_cyan_map_projection",
+        [[51, 0.8, -9.6], [73, 0.8, -9.6], [68, 3.8, 11.5], [56, 3.8, 11.5]],
+        mats["cyan"],
+        collection=regions,
+    )
+    add_track_lights("V12_regions", [[50, 5.28, 15], [62, 5.28, 15], [74, 5.28, 15], [62, 5.28, -4]], mats, ceiling)
+    add_floor_stop("V12_regions", [(62, 3), (50, 14), (62, 14), (74, 14), (56, -3), (68, -3)], mats, regions)
+
+
+def build_characters_zone(mats, collections):
+    characters = collections["Characters"]
+    ceiling = collections["Ceiling"]
+
+    add_box("V12_characters_deep_plum_gallery_floor", [-52, 0.022, -40], [58, 0.06, 40], mats["characters_plum"], collection=characters, bevel=0.018)
+    add_box("V12_characters_north_shadow_wall", [-52, 2.55, -20.6], [56, 5.1, 0.72], mats["shadow_wall"], collection=characters, bevel=0.02)
+    add_box("V12_characters_west_ivory_archive_wall", [-81.0, 2.45, -40], [0.72, 4.9, 36], mats["cream_wall"], collection=characters, bevel=0.02)
+    add_label("V12_characters_zone_number", "04", [-76.2, 3.65, -22.2], 1.05, mats["brass"], yaw=math.pi, collection=characters)
+    add_label("V12_characters_zone_title", "CHARACTER GALLERY", [-76.2, 2.45, -22.2], 0.42, mats["brass"], yaw=math.pi, collection=characters)
+
+    for i in range(36):
+        col = i % 9
+        row = i // 9
+        x = -72 + col * 5.2
+        z = -22 - row * 7
+        add_box(f"V12_characters_vitrine_black_frame_{i+1:03d}", [x, 1.58, z], [2.15, 2.9, 0.28], mats["black_steel"], collection=characters, bevel=0.018)
+        add_box(f"V12_characters_vitrine_frosted_front_{i+1:03d}", [x, 1.58, z + 0.16], [1.72, 2.52, 0.06], mats["glass"], collection=characters, bevel=0.012)
+        add_box(f"V12_characters_inner_warm_pinlight_{i+1:03d}", [x, 2.92, z + 0.22], [1.35, 0.05, 0.05], mats["warm_light"], collection=characters)
+        if row == 3:
+            add_box(f"V12_characters_low_collection_drawer_{col+1:02d}", [x, 0.54, z + 2.25], [2.25, 0.55, 1.1], mats["wood"], collection=characters, bevel=0.026)
+
+    add_box("V12_characters_central_catalog_table", [-52, 0.62, -41.5], [16.5, 0.95, 4.6], mats["wood"], collection=characters, bevel=0.055)
+    for i, x in enumerate([-58, -54, -50, -46]):
+        add_box(f"V12_characters_catalog_glass_leaf_{i+1:02d}", [x, 1.35, -41.5], [3.4, 0.16, 3.5], mats["glass"], collection=characters, bevel=0.03)
+    add_box("V12_characters_black_steel_overhead_grid", [-52, 5.5, -40], [48, 0.18, 0.16], mats["black_steel"], collection=ceiling)
+    add_track_lights("V12_characters", [[-70, 5.22, -24], [-57, 5.22, -24], [-44, 5.22, -24], [-31, 5.22, -24], [-52, 5.22, -43]], mats, ceiling)
+    add_floor_stop("V12_characters", [(-68, -32), (-56, -32), (-44, -32), (-32, -32), (-52, -46)], mats, characters)
+
+
+def build_heritage_zone(mats, collections):
+    heritage = collections["Heritage"]
+    ceiling = collections["Ceiling"]
+
+    add_box("V12_heritage_warm_archive_floor", [12, 0.022, -42], [47, 0.06, 36], mats["archive_paper"], collection=heritage, bevel=0.018)
+    add_box("V12_heritage_archive_case_wall", [12, 2.55, -27.5], [44, 5.1, 0.72], mats["cream_wall"], collection=heritage, bevel=0.02)
+    add_box("V12_heritage_deep_shadow_performance_wall", [12, 2.75, -61.0], [36, 5.5, 0.72], mats["shadow_wall"], collection=heritage, bevel=0.02)
+    add_label("V12_heritage_zone_number", "05", [-7.5, 3.55, -29.2], 1.05, mats["brass"], yaw=math.pi, collection=heritage)
+    add_label("V12_heritage_zone_title", "LIVING HERITAGE", [-7.5, 2.35, -29.2], 0.42, mats["brass"], yaw=math.pi, collection=heritage)
+
+    for i in range(6):
+        x = -4 + i * 6.4
+        add_box(f"V12_heritage_archive_tall_cabinet_{i+1:02d}", [x, 2.2, -28.1], [4.5, 3.9, 0.36], mats["wood"], collection=heritage, bevel=0.022)
+        add_box(f"V12_heritage_archive_frosted_door_{i+1:02d}", [x, 2.2, -27.85], [3.9, 3.35, 0.06], mats["glass"], collection=heritage, bevel=0.012)
+        add_box(f"V12_heritage_archive_warm_label_line_{i+1:02d}", [x, 0.82, -27.75], [3.2, 0.06, 0.06], mats["warm_light"], collection=heritage)
+
+    for i in range(10):
+        col = i % 5
+        row = i // 5
+        x = -10 + col * 8
+        z = -43 - row * 8
+        add_wall_display_bay("V12_heritage_person_portrait_lightbox", [x, 2.4, z], 4.5, 2.85, mats["screen"], mats, heritage, yaw=math.pi, index=i + 1)
+        add_box(f"V12_heritage_person_low_archive_drawer_{i+1:02d}", [x, 0.62, z - 2.0], [3.8, 0.55, 1.15], mats["wood"], collection=heritage, bevel=0.026)
+
+    add_box("V12_heritage_performance_black_frame", [12, 3.0, -60.45], [18, 4.6, 0.38], mats["black_steel"], collection=heritage, bevel=0.02)
+    add_box("V12_heritage_performance_translucent_screen", [12, 3.0, -60.16], [16.8, 4.0, 0.08], mats["screen"], collection=heritage, bevel=0.015)
+    add_box("V12_heritage_performance_warm_lower_glow", [12, 0.9, -59.94], [15.2, 0.08, 0.08], mats["warm_light"], collection=heritage)
+    add_track_lights("V12_heritage", [[-2, 5.24, -31], [12, 5.24, -31], [26, 5.24, -31], [12, 5.24, -50]], mats, ceiling)
+    add_floor_stop("V12_heritage", [(0, -36), (12, -36), (24, -36), (4, -48), (20, -48), (12, -56)], mats, heritage)
+
+
+def build_ai_zone(mats, collections):
+    ai = collections["AiLab"]
+    ceiling = collections["Ceiling"]
+
+    add_box("V12_ai_quiet_black_glass_floor", [62, 0.022, -42], [44, 0.06, 34], mats["ai_dark"], collection=ai, bevel=0.018)
+    add_box("V12_ai_ivory_context_wall", [62, 2.5, -27.8], [40, 5.0, 0.72], mats["cream_wall"], collection=ai, bevel=0.02)
+    add_box("V12_ai_back_wall_black_media_band", [62, 2.75, -58.5], [34, 4.8, 0.72], mats["black_steel"], collection=ai, bevel=0.02)
+    add_label("V12_ai_zone_number", "06", [45, 3.55, -29.2], 1.05, mats["brass"], yaw=math.pi, collection=ai)
+    add_label("V12_ai_zone_title", "GENERATIVE LAB", [45, 2.35, -29.2], 0.42, mats["brass"], yaw=math.pi, collection=ai)
+
+    for i in range(9):
+        col = i % 3
+        row = i // 3
+        x = 49 + col * 10
+        z = -32 - row * 8
+        add_box(f"V12_ai_station_black_steel_desk_{i+1:02d}", [x, 0.75, z], [5.8, 1.1, 2.4], mats["black_steel"], collection=ai, bevel=0.045)
+        add_box(f"V12_ai_station_frosted_interaction_screen_{i+1:02d}", [x, 2.35, z - 1.35], [4.8, 2.45, 0.08], mats["glass"], collection=ai, bevel=0.02)
+        add_box(f"V12_ai_station_cyan_lower_prompt_line_{i+1:02d}", [x, 1.04, z - 1.23], [4.2, 0.055, 0.055], mats["cyan_light"], collection=ai)
+        add_box(f"V12_ai_station_walnut_privacy_fin_left_{i+1:02d}", [x - 3.08, 1.85, z], [0.18, 2.55, 2.4], mats["wood"], collection=ai, bevel=0.016)
+        add_box(f"V12_ai_station_walnut_privacy_fin_right_{i+1:02d}", [x + 3.08, 1.85, z], [0.18, 2.55, 2.4], mats["wood"], collection=ai, bevel=0.016)
+
+    add_box("V12_ai_main_generation_screen_black_frame", [62, 2.95, -58.05], [18, 4.2, 0.34], mats["black_steel"], collection=ai, bevel=0.02)
+    add_box("V12_ai_main_generation_screen_cyan_glass", [62, 2.95, -57.82], [16.8, 3.55, 0.08], mats["cyan"], collection=ai, bevel=0.018)
+    add_plane_mesh(
+        "V12_ai_subtle_cyan_table_projection",
+        [[51, 0.84, -34], [73, 0.84, -34], [69, 2.8, -55], [55, 2.8, -55]],
+        mats["cyan"],
+        collection=ai,
+    )
+    add_track_lights("V12_ai", [[50, 5.22, -31], [62, 5.22, -31], [74, 5.22, -31], [62, 5.22, -50]], mats, ceiling)
+    add_floor_stop("V12_ai", [(50, -34), (62, -34), (74, -34), (50, -42), (62, -42), (74, -42), (62, -54)], mats, ai)
+
+
+def build_architecture(mats, collections):
+    arch = collections["Architecture"]
+    spine = collections["Spine"]
+    forum = collections["Forum"]
+    origin = collections["Origin"]
+    ceiling = collections["Ceiling"]
+
+    # Ground and overall spatial plinth.
+    add_box("V12_continuous_warm_grey_stone_floor", [0, -0.06, 0], [138, 0.12, 134], mats["stone_floor"], collection=arch)
+    add_box("V12_entry_dark_threshold_stone", [0, 0.015, 59], [22, 0.08, 18], mats["dark_stone"], collection=arch, bevel=0.02)
+    add_box("V12_spine_ivory_stone_runner", [0, 0.025, 31], [13.2, 0.06, 58], mats["cream_wall"], collection=spine, bevel=0.02)
+
+    # Brass floor inlay, axis, and directional rhythm.
+    add_box("V12_main_axis_brass_floor_line", [0, 0.08, 31], [0.22, 0.035, 58], mats["brass"], collection=spine, bevel=0.012)
+    for i, z in enumerate([54, 46, 38, 30, 22, 14, 6]):
+        add_box(f"V12_spine_cross_brass_inlay_{i+1:02d}", [0, 0.085, z], [10.8, 0.032, 0.13], mats["brass"], collection=spine)
+    for x in [-7.2, 7.2]:
+        add_box(f"V12_spine_dark_edge_line_{'west' if x < 0 else 'east'}", [x, 0.09, 31], [0.16, 0.03, 56], mats["black_steel"], collection=spine)
+
+    # Entrance: layered contemporary ritual portal.
+    add_box("V12_entry_outer_black_steel_portal_header", [0, 6.45, 65.4], [24, 1.1, 1.2], mats["black_steel"], collection=arch, bevel=0.05)
+    add_box("V12_entry_outer_black_steel_portal_left", [-12.2, 3.1, 65.4], [1.1, 6.2, 1.2], mats["black_steel"], collection=arch, bevel=0.05)
+    add_box("V12_entry_outer_black_steel_portal_right", [12.2, 3.1, 65.4], [1.1, 6.2, 1.2], mats["black_steel"], collection=arch, bevel=0.05)
+    add_box("V12_entry_inner_walnut_gate_header", [0, 5.2, 59.0], [18.4, 0.65, 0.75], mats["wood"], collection=arch, bevel=0.035)
+    add_box("V12_entry_inner_walnut_gate_left", [-9.6, 2.7, 59.0], [0.56, 5.4, 0.75], mats["wood"], collection=arch, bevel=0.035)
+    add_box("V12_entry_inner_walnut_gate_right", [9.6, 2.7, 59.0], [0.56, 5.4, 0.75], mats["wood"], collection=arch, bevel=0.035)
+    add_box("V12_entry_translucent_shadow_lintel_screen", [0, 3.78, 58.15], [12.8, 2.6, 0.1], mats["screen"], collection=arch, bevel=0.015)
+    add_box("V12_entry_backlit_shadow_mountain_band", [0, 4.08, 57.95], [15.8, 0.46, 0.08], mats["cyan"], collection=arch, bevel=0.012)
+    for i, x in enumerate([-5.4, -3.2, -1.4, 1.2, 3.1, 5.0]):
+        add_box(f"V12_entry_abstract_shadow_mountain_silhouette_{i+1:02d}", [x, 3.72 + (i % 3) * 0.16, 57.88], [2.25, 0.09, 0.06], mats["black_steel"], yaw=(-0.18 + i * 0.07), collection=arch, bevel=0.004)
+    add_label("V12_entry_small_cloud_shadow_sign", "CLOUD SHADOW", [0, 4.72, 57.86], 0.82, mats["brass"], yaw=0, collection=arch)
+
+    for side, x in [("west", -13.8), ("east", 13.8)]:
+        add_box(f"V12_entry_{side}_thick_ivory_return_wall", [x, 2.5, 54.8], [1.2, 5.0, 17.4], mats["cream_wall"], collection=arch, bevel=0.025)
+        add_box(f"V12_entry_{side}_low_washer_black_base", [x * 0.96, 0.55, 49.0], [0.3, 0.36, 9.8], mats["black_steel"], collection=arch, bevel=0.018)
+        add_box(f"V12_entry_{side}_warm_wash_light", [x * 0.95, 0.9, 49.0], [0.05, 0.08, 9.4], mats["warm_light"], collection=arch)
+
+    # Spine side walls and lattice layers.
+    for side, x in [("west", -10.6), ("east", 10.6)]:
+        add_box(f"V12_spine_{side}_ivory_boundary_wall", [x, 2.55, 31.5], [0.65, 5.1, 47], mats["cream_wall"], collection=spine, bevel=0.02)
+        add_box(f"V12_spine_{side}_dark_shadow_reveal", [x * 0.985, 2.65, 31.5], [0.16, 4.75, 45], mats["shadow_wall"], collection=spine, bevel=0.01)
+        for i, z in enumerate(range(12, 53, 4)):
+            add_box(f"V12_spine_{side}_vertical_walnut_lattice_{i+1:02d}", [x * 0.93, 2.82, z], [0.18, 4.15, 0.28], mats["wood"], collection=spine, bevel=0.012)
+        for i, y in enumerate([1.1, 2.35, 3.6]):
+            add_box(f"V12_spine_{side}_horizontal_shadow_rail_{i+1}", [x * 0.928, y, 31.5], [0.12, 0.16, 45.0], mats["black_steel"], collection=spine, bevel=0.006)
+
+    # Spine suspended ceiling, square lantern array, and linear baffles.
+    add_box("V12_spine_floating_black_steel_ceiling_spine", [0, 5.95, 31], [13.6, 0.42, 50], mats["black_steel"], collection=ceiling, bevel=0.02)
+    for i, z in enumerate(range(10, 55, 5)):
+        add_box(f"V12_spine_cross_walnut_ceiling_baffle_{i+1:02d}", [0, 5.58, z], [16.4, 0.24, 0.38], mats["wood"], collection=ceiling, bevel=0.014)
+    lantern_positions = [52, 46, 40, 34, 28, 22, 16, 10]
+    for i, z in enumerate(lantern_positions):
+        for x in (-3.6, 3.6) if i % 2 else (0,):
+            add_box(f"V12_spine_square_lantern_{i+1:02d}_{'c' if x == 0 else ('w' if x < 0 else 'e')}", [x, 4.52, z], [1.05, 1.05, 1.05], mats["lantern"], collection=ceiling, bevel=0.05)
+            add_box(f"V12_spine_lantern_black_cap_{i+1:02d}_{x}", [x, 5.12, z], [1.22, 0.12, 1.22], mats["black_steel"], collection=ceiling, bevel=0.01)
+
+    # Forum: contemporary shadow theatre rather than a bare round platform.
+    add_cylinder("V12_forum_honed_stone_circular_floor", [0, 0.02, 1.5], 15.2, 0.08, mats["dark_stone"], collection=forum, bevel=0.025)
+    add_torus("V12_forum_brass_outer_axis_ring", [0, 0.14, 1.5], 13.55, 0.11, mats["brass"], collection=forum, minor_segments=8)
+    add_cylinder("V12_forum_warm_wood_shadow_stage", [0, 0.42, -2.0], 5.6, 0.72, mats["wood_light"], collection=forum, bevel=0.06)
+    add_box("V12_forum_black_steel_proscenium_left", [-8.4, 3.1, -7.9], [0.42, 5.8, 0.5], mats["black_steel"], collection=forum, bevel=0.025)
+    add_box("V12_forum_black_steel_proscenium_right", [8.4, 3.1, -7.9], [0.42, 5.8, 0.5], mats["black_steel"], collection=forum, bevel=0.025)
+    add_box("V12_forum_black_steel_proscenium_header", [0, 5.95, -7.9], [17.2, 0.42, 0.5], mats["black_steel"], collection=forum, bevel=0.025)
+    add_box("V12_forum_translucent_shadow_play_screen", [0, 3.0, -8.05], [15.6, 4.25, 0.12], mats["screen"], collection=forum, bevel=0.02)
+    add_box("V12_forum_warm_low_screen_light", [0, 0.82, -7.86], [13.5, 0.08, 0.08], mats["warm_light"], collection=forum)
+    add_plane_mesh(
+        "V12_forum_subtle_projection_volume",
+        [[-5.8, 0.95, -7.78], [5.8, 0.95, -7.78], [2.2, 3.4, 5.8], [-2.2, 3.4, 5.8]],
+        mats["cyan"],
+        collection=forum,
+    )
+    for row, radius in enumerate([9.6, 11.4, 13.2]):
+        for idx, angle in enumerate([-62, -43, -24, -8, 8, 24, 43, 62]):
+            rad = math.radians(angle)
+            x = math.sin(rad) * radius
+            z = 6.6 + math.cos(rad) * radius * 0.42
+            yaw = -rad
+            add_box(f"V12_forum_curved_walnut_bench_r{row+1}_{idx+1:02d}", [x, 0.78 + row * 0.18, z], [2.1, 0.42, 1.05], mats["wood"], yaw=yaw, bevel=0.045, collection=forum)
+            add_box(f"V12_forum_black_bench_shadow_base_r{row+1}_{idx+1:02d}", [x, 0.38 + row * 0.18, z + 0.12], [2.05, 0.24, 0.92], mats["black_steel"], yaw=yaw, bevel=0.025, collection=forum)
+    add_torus("V12_forum_suspended_warm_light_ring", [0, 5.45, 1.5], 10.8, 0.08, mats["warm_light"], collection=ceiling)
+    add_torus("V12_forum_suspended_cyan_media_ring", [0, 5.24, 1.5], 8.45, 0.035, mats["cyan_light"], collection=ceiling, minor_segments=8)
+
+    # Origin sample zone: real exhibition system with wall cabinets, vitrines, tracks, and stopping points.
+    add_box("V12_origin_gallery_warm_stone_floor_insert", [-47, 0.02, 32], [48, 0.06, 36], mats["dark_stone"], collection=origin, bevel=0.018)
+    add_box("V12_origin_west_wall_long_ivory_cabinet_back", [-68.5, 2.55, 31], [0.74, 5.1, 35], mats["cream_wall"], collection=origin, bevel=0.02)
+    add_box("V12_origin_north_wall_shadow_limeline_band", [-47, 2.75, 50.5], [42, 4.6, 0.7], mats["shadow_wall"], collection=origin, bevel=0.02)
+    add_box("V12_origin_entry_folded_walnut_threshold", [-18.2, 2.6, 31], [0.7, 5.2, 17], mats["wood"], yaw=0.34, collection=origin, bevel=0.025)
+    add_label("V12_origin_zone_brass_number", "01", [-21.6, 3.7, 43.8], 1.35, mats["brass"], yaw=-math.pi / 2, collection=origin)
+    add_label("V12_origin_zone_label", "ORIGIN ARCHIVE", [-21.6, 2.35, 43.8], 0.48, mats["brass"], yaw=-math.pi / 2, collection=origin)
+
+    # Wall display bays and light boxes.
+    origin_wall_z = [44, 38, 32, 26, 20]
+    for i, z in enumerate(origin_wall_z):
+        add_box(f"V12_origin_wall_case_black_steel_frame_{i+1:02d}", [-67.92, 2.45, z], [0.36, 3.55, 4.72], mats["black_steel"], collection=origin, bevel=0.018)
+        add_box(f"V12_origin_wall_case_frosted_glass_{i+1:02d}", [-67.69, 2.45, z], [0.08, 3.18, 4.18], mats["glass"], collection=origin, bevel=0.012)
+        add_box(f"V12_origin_case_internal_warm_light_{i+1:02d}", [-67.62, 4.18, z], [0.04, 0.07, 3.9], mats["warm_light"], collection=origin)
+        add_box(f"V12_origin_low_object_rail_{i+1:02d}", [-65.9, 0.82, z], [2.6, 0.36, 3.3], mats["wood"], collection=origin, bevel=0.035)
+
+    # Folded timeline wall, not a flat row of blocks.
+    folded = [
+        ("A", [-56.4, 2.58, 13.4], [9.6, 4.15, 0.42], -0.52),
+        ("B", [-47.2, 2.58, 16.9], [9.6, 4.15, 0.42], 0.38),
+        ("C", [-39.5, 2.58, 22.4], [9.6, 4.15, 0.42], -0.48),
+        ("D", [-34.6, 2.58, 31.4], [11.5, 4.15, 0.42], 0.18),
+    ]
+    for idx, (suffix, pos, size, yaw) in enumerate(folded):
+        add_box(f"V12_origin_folded_timeline_black_frame_{suffix}", pos, [size[0] + 0.42, size[1] + 0.38, size[2] + 0.06], mats["black_steel"], yaw=yaw, collection=origin, bevel=0.016)
+        add_box(f"V12_origin_folded_timeline_shadow_paper_panel_{suffix}", [pos[0], pos[1], pos[2] - 0.035], size, mats["screen"], yaw=yaw, collection=origin, bevel=0.015)
+        add_box(f"V12_origin_folded_timeline_brass_caption_rail_{suffix}", [pos[0], 0.92, pos[2] + 0.12], [size[0] * 0.75, 0.08, 0.08], mats["brass"], yaw=yaw, collection=origin, bevel=0.006)
+
+    for i, x in enumerate([-58, -49, -40]):
+        add_box(f"V12_origin_table_vitrine_dark_plinth_{i+1:02d}", [x, 0.62, 36.8 - i * 3.2], [5.2, 0.95, 2.5], mats["wood"], yaw=0.08 * (i - 1), collection=origin, bevel=0.05)
+        add_box(f"V12_origin_table_vitrine_glass_hood_{i+1:02d}", [x, 1.35, 36.8 - i * 3.2], [4.78, 0.82, 2.08], mats["glass"], yaw=0.08 * (i - 1), collection=origin, bevel=0.045)
+        add_box(f"V12_origin_table_vitrine_brass_edge_{i+1:02d}", [x, 1.82, 36.8 - i * 3.2], [4.9, 0.08, 2.18], mats["brass"], yaw=0.08 * (i - 1), collection=origin, bevel=0.01)
+
+    # Origin ceiling and track lights.
+    for i, x in enumerate([-63.5, -55.5, -47.5, -39.5, -31.5]):
+        add_box(f"V12_origin_track_black_rail_{i+1:02d}", [x, 5.25, 45.5], [5.2, 0.08, 0.12], mats["black_steel"], collection=ceiling)
+        for j in range(3):
+            add_box(f"V12_origin_adjustable_track_light_{i+1:02d}_{j+1}", [x - 1.75 + j * 1.75, 5.02, 44.9], [0.28, 0.22, 0.28], mats["warm_light"], yaw=0.35, collection=ceiling, bevel=0.03)
+    for i, z in enumerate([17, 23, 29, 35, 41, 47]):
+        add_box(f"V12_origin_low_wall_washer_warm_{i+1:02d}", [-68.05, 0.72, z], [0.05, 0.08, 2.6], mats["warm_light"], collection=origin)
+
+    # Stopping points as subtle brass discs.
+    for i, p in enumerate([[-59, 0.095, 42], [-56, 0.095, 31], [-47, 0.095, 25], [-38, 0.095, 36], [-25, 0.095, 31]]):
+        add_cylinder(f"V12_origin_brass_stopping_point_{i+1:02d}", p, 0.52, 0.025, mats["brass"], vertices=48, collection=origin)
+
+    # Connector thresholds for the five completed V12 wings.
+    connector_specs = [
+        ("craft", [22.2, 0.06, 42], [4.6, 0.08, 18]),
+        ("regions", [24.0, 0.06, 9], [5.2, 0.08, 15]),
+        ("characters", [-22.0, 0.06, -30], [5.2, 0.08, 16]),
+        ("heritage", [0.0, 0.06, -28], [14.0, 0.08, 4.2]),
+        ("ai", [34.0, 0.06, -30], [5.2, 0.08, 16]),
+    ]
+    for zone, pos, size in connector_specs:
+        add_box(f"V12_{zone}_brass_threshold_inlay", pos, size, mats["brass"], collection=arch, bevel=0.006)
+
+
+def build_protocol(mats, collections):
+    protocol = collections["Protocol"]
+    proxy_mat = mats["transparent_proxy"]
+
+    # Protocol volumes stay stable while V12 expands the gallery into six authored zones.
+    add_zone("ZONE_origin", "origin", [-49, 2.5, 31], [58, 6, 42], protocol, proxy_mat)
+    add_zone("ZONE_craft", "craft", [50, 2.5, 42], [62, 6, 42], protocol, proxy_mat)
+    add_zone("ZONE_regions", "regions", [62, 2.5, 6], [48, 6, 36], protocol, proxy_mat)
+    add_zone("ZONE_characters", "characters", [-52, 2.5, -40], [58, 6, 44], protocol, proxy_mat)
+    add_zone("ZONE_heritage", "heritage", [12, 2.5, -42], [48, 6, 38], protocol, proxy_mat)
+    add_zone("ZONE_ai_lab", "ai-lab", [62, 2.5, -42], [48, 6, 38], protocol, proxy_mat)
+
+    # Navigation.
+    add_nav("SPAWN_main_entry", [0, 1.62, 58], 0, -0.035, "spawn", protocol)
+    add_nav("NAV_forum", [0, 1.62, 10], 0, -0.05, "nav", protocol)
+    add_nav("NAV_origin_entry", [-18, 1.62, 33], -1.15, -0.04, "nav", protocol)
+    add_nav("NAV_origin_return", [-20, 1.62, 42], 1.2, -0.04, "nav", protocol)
+    add_nav("NAV_craft_entry", [20, 1.62, 43], 1.2, -0.04, "nav", protocol)
+    add_nav("NAV_craft_return", [31, 1.62, 52], -1.45, -0.04, "nav", protocol)
+    add_nav("NAV_regions_entry", [22, 1.62, 9], 1.3, -0.04, "nav", protocol)
+    add_nav("NAV_regions_return", [48, 1.62, 13], -1.45, -0.04, "nav", protocol)
+    add_nav("NAV_characters_entry", [-18, 1.62, -26], -1.4, -0.04, "nav", protocol)
+    add_nav("NAV_characters_return", [-38, 1.62, -22], 1.35, -0.04, "nav", protocol)
+    add_nav("NAV_heritage_entry", [0, 1.62, -25], 0, -0.04, "nav", protocol)
+    add_nav("NAV_heritage_return", [13, 1.62, -26], math.pi, -0.04, "nav", protocol)
+    add_nav("NAV_ai_entry", [32, 1.62, -25], 1.35, -0.04, "nav", protocol)
+    add_nav("NAV_ai_return", [50, 1.62, -27], -1.45, -0.04, "nav", protocol)
+
+    # Origin sample anchors.
+    origin_positions = [
+        [-67.38, 2.35, 44],
+        [-67.38, 2.35, 38],
+        [-67.38, 2.35, 32],
+        [-67.38, 2.35, 26],
+        [-67.38, 2.35, 20],
+        [-56.4, 2.55, 13.1],
+        [-47.2, 2.55, 16.6],
+        [-39.5, 2.55, 22.1],
+        [-34.6, 2.55, 31.1],
+        [-58, 2.18, 36.8],
+        [-49, 2.18, 33.6],
+        [-40, 2.18, 30.4],
+        [-28.5, 2.35, 43.6],
+    ]
+    origin_yaws = [math.pi / 2] * 5 + [-0.52, 0.38, -0.48, 0.18, 0.08, 0, -0.08, -math.pi / 2]
+    for i, (pos, yaw) in enumerate(zip(origin_positions, origin_yaws), start=1):
+        add_anchor(f"ANCHOR_origin_timeline_{i:03d}", pos, yaw, "origin", "image-panel", i, protocol)
+
+    # Craft anchors, retaining backend slot names.
+    craft_steps = ["select", "prep", "draft", "transfer", "carve", "paint", "finish", "assemble"]
+    for i, step in enumerate(craft_steps):
+        row = i // 4
+        col = i % 4
+        add_anchor(f"ANCHOR_craft_step_{step}_001", [34 + col * 8.2, 2.25, 51 - row * 12], math.pi, "craft", "image-panel", i + 1, protocol)
+    for i in range(6):
+        add_anchor(f"ANCHOR_craft_material_{i+1:03d}", [34 + (i % 3) * 10, 1.95, 36 - (i // 3) * 7], math.pi * 0.92, "craft", "image-panel", i + 1, protocol)
+
+    # Regions anchors.
+    add_anchor("ANCHOR_regions_map_screen_001", [62, 2.8, -8.5], 0, "regions", "map-layer", 1, protocol)
+    for i in range(8):
+        add_anchor(f"ANCHOR_regions_branch_{i+1:03d}", [48 + (i % 4) * 9, 2.2, 17 - (i // 4) * 8], math.pi, "regions", "image-panel", i + 1, protocol)
+
+    # Character anchors in vitrine rows.
+    for i in range(36):
+        col = i % 9
+        row = i // 9
+        add_anchor(f"ANCHOR_characters_vitrine_{i+1:03d}", [-72 + col * 5.2, 2.05, -22 - row * 7], 0, "characters", "vitrine-item", i + 1, protocol)
+
+    # Heritage anchors.
+    for i in range(6):
+        add_anchor(f"ANCHOR_heritage_archive_{i+1:03d}", [-6 + i * 5.8, 2.18, -32], math.pi, "heritage", "text-plaque", i + 1, protocol)
+    for i in range(10):
+        add_anchor(f"ANCHOR_heritage_person_{i+1:03d}", [-10 + (i % 5) * 8, 2.25, -43 - (i // 5) * 8], math.pi, "heritage", "image-panel", i + 1, protocol)
+    add_anchor("ANCHOR_heritage_performance_001", [12, 2.6, -60], 0, "heritage", "video-screen", 1, protocol)
+
+    # AI anchors.
+    for i in range(9):
+        add_anchor(f"ANCHOR_ai_station_{i+1:03d}", [49 + (i % 3) * 10, 2.2, -32 - (i // 3) * 8], math.pi, "ai-lab", "ai-station", i + 1, protocol)
+
+    # Runtime collision proxies. Names stay compatible with the existing prefix protocol.
+    collision_specs = [
+        ("COLLISION_V6_outer_wall_01", [0, 2.1, 69.2], [30, 4.2, 1.2]),
+        ("COLLISION_V6_outer_wall_02", [-15.5, 2.1, 56], [1.2, 4.2, 28]),
+        ("COLLISION_V6_outer_wall_04", [15.5, 2.1, 56], [1.2, 4.2, 28]),
+        ("COLLISION_V6_outer_wall_05", [-74, 2.1, 31], [1.2, 4.2, 45]),
+        ("COLLISION_V6_outer_wall_06", [-47, 2.1, 53.5], [55, 4.2, 1.2]),
+        ("COLLISION_V6_outer_wall_07", [-21, 2.1, 20], [1.2, 4.2, 22]),
+        ("COLLISION_V6_outer_wall_08", [74, 2.1, 52], [1.2, 4.2, 32]),
+        ("COLLISION_V6_outer_wall_09", [46, 2.1, 62], [56, 4.2, 1.2]),
+        ("COLLISION_V6_outer_wall_10", [86, 2.1, 5], [1.2, 4.2, 50]),
+        ("COLLISION_V6_outer_wall_11", [62, 2.1, -64], [58, 4.2, 1.2]),
+        ("COLLISION_V6_outer_wall_12", [-53, 2.1, -64], [58, 4.2, 1.2]),
+        ("COLLISION_V6_outer_wall_13", [-82, 2.1, -40], [1.2, 4.2, 48]),
+        ("COLLISION_V6_outer_wall_14", [-5, 2.1, -66], [35, 4.2, 1.2]),
+        ("COLLISION_V6_obstacle_forum", [0, 0.7, -2], [12.2, 1.4, 9.4]),
+        ("COLLISION_V6_obstacle_regions_core", [62, 0.8, 6], [12, 1.6, 8]),
+        ("COLLISION_V6_obstacle_ai_core", [62, 0.8, -42], [16, 1.6, 10]),
+        ("COLLISION_V6_obstacle_heritage_courtyard", [12, 0.8, -42], [15, 1.6, 10]),
+        ("COLLISION_V6_obstacle_characters_table", [-52, 0.8, -40], [18, 1.6, 11]),
+    ]
+    for i in range(8):
+        collision_specs.append((f"COLLISION_V6_craft_table_{i+1:02d}", [34 + (i % 4) * 8.2, 0.8, 51 - (i // 4) * 12], [4.8, 1.6, 2.2]))
+    for name, center, size in collision_specs:
+        add_collision(name, center, size, protocol, proxy_mat)
+
+
+def build_lighting(collections):
+    lights = collections["Lights"]
+    world = bpy.context.scene.world or bpy.data.worlds.new("World")
+    bpy.context.scene.world = world
+    world.color = (0.06, 0.055, 0.048)
+
+    bpy.ops.object.light_add(type="AREA", location=three_loc([0, 9, 34]))
+    obj = bpy.context.object
+    obj.name = "V12_render_large_warm_spine_softbox"
+    obj.data.energy = 860
+    obj.data.size = 28
+    link_to(lights, obj)
+
+    bpy.ops.object.light_add(type="AREA", location=three_loc([-38, 18, 28]))
+    obj = bpy.context.object
+    obj.name = "V12_render_roofcut_museum_top_fill"
+    obj.data.energy = 520
+    obj.data.size = 65
+    link_to(lights, obj)
+
+    bpy.ops.object.light_add(type="AREA", location=three_loc([-48, 6, 35]))
+    obj = bpy.context.object
+    obj.name = "V12_render_origin_gallery_wallwash"
+    obj.data.energy = 520
+    obj.data.size = 10
+    point_at(obj, [-60, 2, 32])
+    link_to(lights, obj)
+
+    bpy.ops.object.light_add(type="AREA", location=three_loc([0, 7, -5]))
+    obj = bpy.context.object
+    obj.name = "V12_render_forum_shadow_screen_warm"
+    obj.data.energy = 460
+    obj.data.size = 8
+    point_at(obj, [0, 2.4, -2])
+    link_to(lights, obj)
+
+    area_lights = [
+        ("V12_render_craft_workshop_softbox", [50, 7.2, 48], [50, 2.2, 42], 520, 16),
+        ("V12_render_regions_map_softbox", [62, 7.2, 6], [62, 2.5, 4], 460, 15),
+        ("V12_render_characters_gallery_softbox", [-52, 7.2, -38], [-52, 2.2, -39], 520, 18),
+        ("V12_render_heritage_archive_softbox", [12, 7.0, -42], [12, 2.2, -43], 500, 15),
+        ("V12_render_ai_lab_softbox", [62, 7.0, -43], [62, 2.2, -44], 420, 14),
+    ]
+    for name, pos, target, energy, size in area_lights:
+        bpy.ops.object.light_add(type="AREA", location=three_loc(pos))
+        obj = bpy.context.object
+        obj.name = name
+        obj.data.energy = energy
+        obj.data.size = size
+        point_at(obj, target)
+        link_to(lights, obj)
+
+    for i, pos in enumerate([[0, 5.4, 56], [0, 5.4, 42], [0, 5.4, 28], [0, 5.4, 14]]):
+        bpy.ops.object.light_add(type="POINT", location=three_loc(pos))
+        obj = bpy.context.object
+        obj.name = f"V12_render_warm_lantern_fill_{i+1:02d}"
+        obj.data.energy = 95
+        obj.data.color = (1.0, 0.68, 0.34)
+        obj.data.shadow_soft_size = 4
+        link_to(lights, obj)
+
+    bpy.ops.object.light_add(type="POINT", location=three_loc([30, 3.4, -12]))
+    obj = bpy.context.object
+    obj.name = "V12_render_restrained_cyan_tech_fill"
+    obj.data.energy = 70
+    obj.data.color = (0.12, 0.78, 1.0)
+    obj.data.shadow_soft_size = 8
+    link_to(lights, obj)
+
+    for i, pos in enumerate([[62, 3.2, 0], [62, 3.1, -44], [50, 3.0, 44]]):
+        bpy.ops.object.light_add(type="POINT", location=three_loc(pos))
+        obj = bpy.context.object
+        obj.name = f"V12_render_restrained_cyan_zone_accent_{i+1:02d}"
+        obj.data.energy = 48
+        obj.data.color = (0.1, 0.75, 1.0)
+        obj.data.shadow_soft_size = 7
+        link_to(lights, obj)
+
+
+def add_render_camera(name, pos, target, lens=24, ortho=None):
+    bpy.ops.object.camera_add(location=three_loc(pos))
+    camera = bpy.context.object
+    camera.name = name
+    point_at(camera, target)
+    camera.data.lens = lens
+    if ortho:
+        camera.data.type = "ORTHO"
+        camera.data.ortho_scale = ortho
+    return camera
+
+
+def render_shots(collections):
+    SHOT_DIR.mkdir(parents=True, exist_ok=True)
+    cameras = {
+        "roofcut": add_render_camera("V12_camera_roofcut_overview", [0, 104, 0], [0, 0, 0], ortho=152),
+        "entry": add_render_camera("V12_camera_entry_ritual_axis", [0, 1.72, 63.2], [0, 2.95, 23], lens=24),
+        "forum": add_render_camera("V12_camera_forum_shadow_theatre", [7.6, 1.95, 17.0], [0, 2.65, -7.4], lens=26),
+        "origin": add_render_camera("V12_camera_origin_sample_section", [-24, 1.85, 42], [-59, 2.5, 30], lens=22),
+        "craft": add_render_camera("V12_camera_craft_process_section", [26, 1.9, 53], [58, 2.4, 43], lens=22),
+        "regions": add_render_camera("V12_camera_regions_map_section", [42, 1.9, 4.5], [64, 2.65, -10], lens=25),
+        "characters": add_render_camera("V12_camera_characters_vitrine_section", [-78, 1.9, -31], [-40, 2.4, -40], lens=22),
+        "heritage": add_render_camera("V12_camera_heritage_archive_section", [31, 1.9, -35], [8, 2.55, -56], lens=24),
+        "ai": add_render_camera("V12_camera_ai_lab_section", [80, 1.95, -30], [58, 2.45, -54], lens=25),
+    }
+
+    original_ceiling_render = {obj.name: obj.hide_render for obj in collections["Ceiling"].objects}
+    try:
+        for obj in collections["Ceiling"].objects:
+            obj.hide_render = True
+        bpy.context.scene.camera = cameras["roofcut"]
+        bpy.context.scene.render.filepath = str(SHOT_DIR / "v12-full-gallery-roofcut.png")
+        bpy.ops.render.render(write_still=True)
+    finally:
+        for obj in collections["Ceiling"].objects:
+            obj.hide_render = original_ceiling_render.get(obj.name, False)
+
+    for key in ("entry", "forum", "origin", "craft", "regions", "characters", "heritage", "ai"):
+        bpy.context.scene.camera = cameras[key]
+        bpy.context.scene.render.filepath = str(SHOT_DIR / f"v12-full-gallery-{key}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def export_files():
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH))
+    bpy.ops.export_scene.gltf(
+        filepath=str(MODEL_PATH),
+        export_format="GLB",
+        export_extras=True,
+        export_apply=False,
+        export_lights=True,
+    )
+
+
+def main():
+    setup_scene()
+    mats = build_materials()
+    collections = {
+        "Architecture": create_collection("V12 visible architecture - contemporary eastern museum"),
+        "Spine": create_collection("V12 public spine system"),
+        "Ceiling": create_collection("V12 ceiling baffles and lanterns"),
+        "Forum": create_collection("V12 central shadow theatre forum"),
+        "Origin": create_collection("V12 origin sample exhibition zone"),
+        "Craft": create_collection("V12 craft process exhibition zone"),
+        "Regions": create_collection("V12 regional schools exhibition zone"),
+        "Characters": create_collection("V12 character gallery exhibition zone"),
+        "Heritage": create_collection("V12 living heritage exhibition zone"),
+        "AiLab": create_collection("V12 generative lab exhibition zone"),
+        "Protocol": create_collection("V12 runtime ANCHOR ZONE COLLISION SPAWN NAV protocol"),
+        "Lights": create_collection("V12 render-only lighting"),
+    }
+    build_architecture(mats, collections)
+    build_craft_zone(mats, collections)
+    build_regions_zone(mats, collections)
+    build_characters_zone(mats, collections)
+    build_heritage_zone(mats, collections)
+    build_ai_zone(mats, collections)
+    build_protocol(mats, collections)
+    build_lighting(collections)
+    render_shots(collections)
+    export_files()
+    print("V12 full gallery exported")
+    print(f"BLEND: {BLEND_PATH}")
+    print(f"GLB: {MODEL_PATH}")
+    print(f"SHOTS: {SHOT_DIR / 'v12-full-gallery-roofcut.png'}")
+
+
+if __name__ == "__main__":
+    main()
+
