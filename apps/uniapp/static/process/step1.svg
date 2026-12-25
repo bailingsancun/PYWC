@@ -1,0 +1,30 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="120" height="120" fill="#F5E6D3" rx="15"/>
+  
+  <!-- 皮革纹理 -->
+  <g opacity="0.3">
+    <path d="M20 30 Q40 25 60 30 Q80 35 100 30" stroke="#8B4513" stroke-width="1" fill="none"/>
+    <path d="M15 50 Q35 45 55 50 Q75 55 95 50" stroke="#8B4513" stroke-width="1" fill="none"/>
+    <path d="M25 70 Q45 65 65 70 Q85 75 105 70" stroke="#8B4513" stroke-width="1" fill="none"/>
+    <path d="M20 90 Q40 85 60 90 Q80 95 100 90" stroke="#8B4513" stroke-width="1" fill="none"/>
+  </g>
+  
+  <!-- 刀具 -->
+  <g transform="rotate(-30 60 60)">
+    <rect x="70" y="55" width="25" height="3" fill="#654321" rx="1"/>
+    <rect x="90" y="50" width="8" height="13" fill="#8B4513" rx="2"/>
+    <circle cx="94" cy="56" r="2" fill="#D2691E"/>
+  </g>
+  
+  <!-- 皮革片 -->
+  <ellipse cx="40" cy="60" rx="20" ry="15" fill="#D2B48C" opacity="0.8" stroke="#8B4513" stroke-width="1"/>
+  
+  <!-- 装饰元素 -->
+  <circle cx="20" cy="20" r="3" fill="#D2691E" opacity="0.6"/>
+  <circle cx="100" cy="20" r="2" fill="#D2691E" opacity="0.6"/>
+  
+  <!-- 步骤编号背景 -->
+  <circle cx="90" cy="90" r="12" fill="#8B4513"/>
+  <text x="90" y="95" text-anchor="middle" font-family="serif" font-size="14" fill="white" font-weight="bold">1</text>
+</svg>

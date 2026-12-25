@@ -1,0 +1,25 @@
+<svg width="200" height="150" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="200" height="150" fill="#E8F4F8" rx="10"/>
+  
+  <!-- 皮影角色造型 -->
+  <g fill="#2C3E50" opacity="0.8">
+    <!-- 武将造型 -->
+    <path d="M60 140 Q55 120 60 100 Q65 80 70 70 Q75 65 80 70 Q85 80 90 100 Q95 120 90 140 L85 145 L80 150 L75 145 L70 140 Q65 140 60 140 Z"/>
+    <!-- 头盔装饰 -->
+    <path d="M65 70 Q70 60 75 65 Q80 60 85 65 Q90 60 95 70" stroke="#B8860B" stroke-width="2" fill="none"/>
+    <!-- 文官造型 -->
+    <path d="M130 138 Q125 118 130 98 Q135 78 140 68 Q145 63 150 68 Q155 78 160 98 Q165 118 160 138 L155 143 L150 148 L145 143 L140 138 Q135 138 130 138 Z"/>
+    <!-- 帽子装饰 -->
+    <path d="M135 68 Q140 58 145 63 Q150 58 155 68" stroke="#8B4513" stroke-width="2" fill="none"/>
+    <rect x="135" y="63" width="20" height="3" fill="#8B4513"/>
+  </g>
+  
+  <!-- 装饰性元素 -->
+  <circle cx="25" cy="25" r="7" fill="#3498DB" opacity="0.5"/>
+  <circle cx="175" cy="30" r="5" fill="#E74C3C" opacity="0.5"/>
+  <circle cx="100" cy="15" r="8" fill="#F39C12" opacity="0.5"/>
+  
+  <!-- 标题文字 -->
+  <text x="100" y="90" text-anchor="middle" font-family="serif" font-size="16" fill="#2C3E50" font-weight="bold">角色造型</text>
+</svg>

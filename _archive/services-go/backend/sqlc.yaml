@@ -1,0 +1,33 @@
+version: "2"
+sql:
+  - engine: mysql
+    schema:
+      - ../../database/migrations/001_create_v2_schema.sql
+      - ../../database/migrations/004_add_email_verification_challenge.sql
+    queries: internal/identity/infrastructure/queries.sql
+    gen:
+      go:
+        package: identitydb
+        out: internal/identity/infrastructure/identitydb
+        emit_json_tags: true
+        emit_empty_slices: true
+  - engine: mysql
+    schema:
+      - ../../database/migrations/001_create_v2_schema.sql
+      - ../../database/migrations/013_create_regional_profile.sql
+    queries: internal/knowledge/infrastructure/queries.sql
+    gen:
+      go:
+        package: knowledgedb
+        out: internal/knowledge/infrastructure/knowledgedb
+        emit_json_tags: true
+        emit_empty_slices: true
+  - engine: mysql
+    schema: ../../database/migrations/001_create_v2_schema.sql
+    queries: internal/assets/infrastructure/queries.sql
+    gen:
+      go:
+        package: assetsdb
+        out: internal/assets/infrastructure/assetsdb
+        emit_json_tags: true
+        emit_empty_slices: true

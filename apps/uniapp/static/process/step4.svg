@@ -1,0 +1,39 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="120" height="120" fill="#F5E6D3" rx="15"/>
+  
+  <!-- 调色板 -->
+  <ellipse cx="40" cy="70" rx="25" ry="15" fill="#F4E4C1" stroke="#8B4513" stroke-width="1"/>
+  
+  <!-- 颜料点 -->
+  <circle cx="30" cy="65" r="3" fill="#FF6B35" opacity="0.8"/>
+  <circle cx="35" cy="70" r="3" fill="#F7931E" opacity="0.8"/>
+  <circle cx="40" cy="68" r="3" fill="#FFD23F" opacity="0.8"/>
+  <circle cx="45" cy="72" r="3" fill="#06FFA5" opacity="0.8"/>
+  <circle cx="50" cy="65" r="3" fill="#118AB2" opacity="0.8"/>
+  
+  <!-- 画笔 -->
+  <g transform="rotate(30 80 40)">
+    <line x1="75" y1="35" x2="90" y2="50" stroke="#654321" stroke-width="2"/>
+    <ellipse cx="88" cy="48" rx="2" ry="4" fill="#8B4513"/>
+    <path d="M85 45 Q87 43 89 45" stroke="#2C3E50" stroke-width="1" fill="none"/>
+  </g>
+  
+  <!-- 皮影人物 -->
+  <g transform="translate(75, 25)">
+    <!-- 轮廓 -->
+    <ellipse cx="0" cy="0" rx="8" ry="12" fill="#D2B48C" opacity="0.6" stroke="#8B4513" stroke-width="1"/>
+    <!-- 彩色装饰 -->
+    <circle cx="-3" cy="-3" r="1" fill="#FF6B35"/>
+    <circle cx="3" cy="-3" r="1" fill="#F7931E"/>
+    <line x1="-4" y1="2" x2="4" y2="2" stroke="#118AB2" stroke-width="1"/>
+  </g>
+  
+  <!-- 装饰元素 -->
+  <circle cx="15" cy="15" r="2" fill="#D2691E" opacity="0.6"/>
+  <circle cx="105" cy="15" r="3" fill="#D2691E" opacity="0.6"/>
+  
+  <!-- 步骤编号背景 -->
+  <circle cx="90" cy="90" r="12" fill="#8B4513"/>
+  <text x="90" y="95" text-anchor="middle" font-family="serif" font-size="14" fill="white" font-weight="bold">4</text>
+</svg>

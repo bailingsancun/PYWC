@@ -1,0 +1,36 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="120" height="120" fill="#F5E6D3" rx="15"/>
+  
+  <!-- 纸张 -->
+  <rect x="20" y="25" width="60" height="50" fill="#FFF8DC" stroke="#8B4513" stroke-width="1" rx="3"/>
+  
+  <!-- 人物轮廓 -->
+  <g stroke="#2C3E50" stroke-width="1.5" fill="none">
+    <!-- 头部 -->
+    <ellipse cx="50" cy="40" rx="8" ry="10"/>
+    <!-- 身体 -->
+    <path d="M42 50 Q50 45 58 50"/>
+    <!-- 手臂 -->
+    <path d="M42 50 Q35 55 40 65"/>
+    <path d="M58 50 Q65 55 60 65"/>
+    <!-- 腿部 -->
+    <path d="M45 65 Q40 75 45 75"/>
+    <path d="M55 65 Q60 75 55 75"/>
+  </g>
+  
+  <!-- 毛笔 -->
+  <g transform="rotate(45 80 80)">
+    <line x1="80" y1="70" x2="90" y2="90" stroke="#654321" stroke-width="3"/>
+    <ellipse cx="85" cy="75" rx="2" ry="4" fill="#8B4513"/>
+    <path d="M88 88 Q90 92 92 90" stroke="#2C3E50" stroke-width="1.5" fill="none"/>
+  </g>
+  
+  <!-- 装饰元素 -->
+  <circle cx="15" cy="15" r="2" fill="#D2691E" opacity="0.6"/>
+  <circle cx="105" cy="15" r="3" fill="#D2691E" opacity="0.6"/>
+  
+  <!-- 步骤编号背景 -->
+  <circle cx="90" cy="90" r="12" fill="#8B4513"/>
+  <text x="90" y="95" text-anchor="middle" font-family="serif" font-size="14" fill="white" font-weight="bold">2</text>
+</svg>

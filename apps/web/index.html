@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin" />
+    <meta name="theme-color" content="#f8f3e8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (() => {
+        try {
+          const stored = JSON.parse(
+            localStorage.getItem('cloud-shadow.appearance.bootstrap.v1')
+              || localStorage.getItem('cloud-shadow.appearance.anonymous.v1')
+              || '{}',
+          )
+          const mode = stored?.appearance?.themeMode
+          const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.colorScheme = dark ? 'dark' : 'light'
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        } catch {
+          document.documentElement.dataset.colorScheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+      })()
+    </script>
+    <link rel="icon" type="image/png" href="/media/home/brand-icon.png" />
+    <meta
+      name="description"
+      content="云上皮影连接可信文化内容、角色创作、故事视频、数字展馆与互动体验。"
+    />
+    <title>云上皮影 | 纸上观影，幕中入戏</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
