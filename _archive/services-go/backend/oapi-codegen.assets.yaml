@@ -1,0 +1,8 @@
+package: assetsapi
+generate:
+  models: true
+  gin-server: true
+  strict-server: true
+output-options:
+  include-tags: [Assets]
+output: internal/gen/assetsapi/api.gen.go

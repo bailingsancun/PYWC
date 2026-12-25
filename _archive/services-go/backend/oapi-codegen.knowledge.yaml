@@ -1,0 +1,8 @@
+package: knowledgeapi
+generate:
+  models: true
+  gin-server: true
+  strict-server: true
+output-options:
+  include-tags: [Knowledge]
+output: internal/gen/knowledgeapi/api.gen.go

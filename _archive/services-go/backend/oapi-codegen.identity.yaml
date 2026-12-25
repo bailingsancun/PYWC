@@ -1,0 +1,8 @@
+package: identityapi
+generate:
+  models: true
+  gin-server: true
+  strict-server: true
+output-options:
+  include-tags: [Identity]
+output: internal/gen/identityapi/api.gen.go
