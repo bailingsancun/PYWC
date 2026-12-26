@@ -118,7 +118,9 @@ const subscribeEvent = () => {
             state: subscribeMiniProgramState(),
             data: {
               thing1: { value: '皮影展馆活动提醒' },
-              time2: { value: subscribeTimeValue() },
+              thing2: { value: '点击查看活动详情' },
+              time3: { value: subscribeTimeValue() },
+              time4: { value: subscribeTimeValue(60) },
             },
           });
         } catch (error) {

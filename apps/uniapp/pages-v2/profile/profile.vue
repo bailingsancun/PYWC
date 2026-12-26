@@ -231,6 +231,40 @@ const subLabelClass = (kind) => {
   return subscribed[kind] ? 'done' : '';
 };
 
+/** 知识挑战最近一次结果（用于「安全知识答题详情通知」模板的题目数/答对数） */
+const readLastQuizResult = () => {
+  try {
+    const saved = uni.getStorageSync('piying_quiz_last');
+    const total = Number(saved?.total);
+    const score = Number(saved?.score);
+    if (Number.isFinite(total) && total > 0 && Number.isFinite(score)) return { total, score };
+  } catch (error) {
+    /* 读缓存失败用默认值 */
+  }
+  return { total: 5, score: 0 };
+};
+
+/**
+ * 订阅消息模板字段（以公众平台“我的模板”为准）：
+ *  - 会员活动提醒（event）：活动名称 thing1 / 备注 thing2 / 推送时间 time3 / 时间 time4
+ *  - 安全知识答题详情通知（quiz）：题目数 number2 / 答对数 number3
+ */
+const buildSubscribeData = (kind, item) => {
+  if (kind === 'quiz') {
+    const { total, score } = readLastQuizResult();
+    return {
+      number2: { value: String(total) },
+      number3: { value: String(score) },
+    };
+  }
+  return {
+    thing1: { value: item.notify },
+    thing2: { value: '点击查看活动详情' },
+    time3: { value: subscribeTimeValue() },
+    time4: { value: subscribeTimeValue(60) },
+  };
+};
+
 const subscribe = (kind) => {
   const item = subscribeItems.value.find(entry => entry.kind === kind);
   if (!item) return;
@@ -263,10 +297,7 @@ const subscribe = (kind) => {
             kind,
             page: 'pages-v2/profile/profile',
             state: subscribeMiniProgramState(),
-            data: {
-              thing1: { value: item.notify },
-              time2: { value: subscribeTimeValue() },
-            },
+            data: buildSubscribeData(kind, item),
           });
           loadLogs();
         } catch (error) {

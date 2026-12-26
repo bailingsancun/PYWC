@@ -127,6 +127,7 @@ import { getCurrentRegion } from '@/utils/navigation.js';
 import { playPageSlide } from '@/utils/pageSlide.js';
 import { useAuth } from '@/store/auth.js';
 import { sendSubscribe } from '@/api/app.js';
+import { subscribeMiniProgramState } from '@/utils/subscribe.js';
 
 const router = useRouter();
 
@@ -268,6 +269,14 @@ const nextQuestion = () => {
     selectedOption.value = '';
     status.value = 'answering';
   } else {
+    try {
+      uni.setStorageSync('piying_quiz_last', {
+        score: score.value,
+        total: questionList.value.length || 5,
+      });
+    } catch (error) {
+      /* 缓存不可用时忽略 */
+    }
     status.value = 'finished';
   }
 };
@@ -319,7 +328,11 @@ const handleSubscribe = () => {
       sendSubscribe({
         kind: 'quiz',
         page: 'pages-v2/quiz/quiz',
-        data: { thing1: { value: `皮影知识挑战 ${score.value}/${questionList.value.length || 5}` } },
+        state: subscribeMiniProgramState(),
+        data: {
+          number2: { value: String(questionList.value.length || 5) },
+          number3: { value: String(score.value) },
+        },
       }).catch((error) => console.warn('[quiz] 订阅消息发送失败：', error?.message || error));
       uni.showToast({ title: '已订阅挑战提醒', icon: 'none' });
     },
