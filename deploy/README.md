@@ -1,6 +1,6 @@
-# 部署到云服务器（Rocky Linux 9 · 全新服务器 · www.txylsl.top）
+# 部署到云服务器（Rocky Linux 9 · 全新服务器 · www.blsc.fjqwm.cn）
 
-目标：把 `server/`（Node 服务，含 AI / 页面数据 / 微信 / 素材）部署到 `8.159.148.98`，用 Nginx 反代 + Let's Encrypt 证书，最终通过 `https://www.txylsl.top` 访问。
+目标：把 `server/`（Node 服务，含 AI / 页面数据 / 微信 / 素材）部署到 `8.159.148.98`，用 Nginx 反代 + Let's Encrypt 证书，最终通过 `https://www.blsc.fjqwm.cn` 访问。
 
 > ⚠️ 这台 ECS 位于上海（中国内地）。按阿里云规则，域名指向内地服务器并在 80/443 对外提供 Web 服务前，域名必须完成 **ICP 备案**；未备案时云侧会拦截 80/443 访问。若尚未备案，只能先在服务器本机联调，不能对外用域名。
 >
@@ -31,7 +31,7 @@ chown -R deepseek:deepseek /home/deepseek/.ssh
   - 推荐用 ssh-agent（管理员 PowerShell 执行一次 `Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent`，然后普通 PowerShell 执行 `ssh-add "$env:USERPROFILE\.ssh\id_ed25519"` 输入一次口令），之后脚本无提示；
   - 或上传时加 `-Interactive` 参数，手动输入口令：`powershell -ExecutionPolicy Bypass -File deploy\upload.ps1 -Server deepseek@8.159.148.98 -Interactive`。
 - 或者完全不用 SSH 上传：用阿里云 Workbench 网页终端在服务器上执行所有命令，文件通过 Workbench 文件传输上传（素材 736MB 较慢，可先用 `-SkipAssets` 思路只传 `piying-server.tgz` 跑通接口）。
-- 域名 `www.txylsl.top` 已解析到 `8.159.148.98`（已确认生效）。
+- 域名 `www.blsc.fjqwm.cn` 已解析到 `8.159.148.98`（已确认生效）。
 - 阿里云控制台 → 安全组入方向放行 `22`、`80`、`443`（`8788` 不需要对公网开放）。
 
 ## 1. 本机上传（Windows PowerShell，在项目根目录执行）
@@ -143,14 +143,14 @@ curl http://127.0.0.1:8788/api/ai/health
 `apps/uniapp/.env.local`（由你在本机手动改）：
 
 ```dotenv
-VITE_API_BASE_URL=https://www.txylsl.top
+VITE_API_BASE_URL=https://www.blsc.fjqwm.cn
 VITE_MATERIAL_MODE=remote
-VITE_MATERIAL_BASE=https://www.txylsl.top
+VITE_MATERIAL_BASE=https://www.blsc.fjqwm.cn
 ```
 
 然后重新构建（uni-app 用 `npm run build:mp-weixin`），开发者工具调试期可勾选「不校验合法域名」。
 
-> 体验版/正式版必须 HTTPS 域名，并在微信公众平台「开发管理 → 开发设置 → 服务器域名」把 request/downloadFile 合法域名配置为 `https://www.txylsl.top`。
+> 体验版/正式版必须 HTTPS 域名，并在微信公众平台「开发管理 → 开发设置 → 服务器域名」把 request/downloadFile 合法域名配置为 `https://www.blsc.fjqwm.cn`。
 
 ## 6. 常用维护
 
@@ -161,7 +161,7 @@ du -sh /opt/piying-yunmu/storage       # 素材占用
 sudo vi /opt/piying-yunmu/.env.local   # 改完 restart 生效
 ```
 
-## 7. Nginx + HTTPS（域名已解析：www.txylsl.top → 8.159.148.98）
+## 7. Nginx + HTTPS（域名已解析：www.blsc.fjqwm.cn → 8.159.148.98）
 
 在服务器上：
 
@@ -176,7 +176,7 @@ sudo setsebool -P httpd_can_network_connect 1
 # firewalld 放行 80/443
 sudo firewall-cmd --permanent --add-service=http --add-service=https && sudo firewall-cmd --reload
 # 申请证书并自动改写 Nginx 为 443
-sudo certbot --nginx -d www.txylsl.top
+sudo certbot --nginx -d www.blsc.fjqwm.cn
 ```
 
 > certbot（HTTP-01）需要 80 端口能从公网访问：阿里云安全组与 firewalld 两处都要放行 80/443。
@@ -186,8 +186,8 @@ sudo certbot --nginx -d www.txylsl.top
 验证（本机 PowerShell，绕过本机系统代理）：
 
 ```powershell
-curl.exe --noproxy "*" -sS https://www.txylsl.top/healthz
-curl.exe --noproxy "*" -sS https://www.txylsl.top/api/ai/health
+curl.exe --noproxy "*" -sS https://www.blsc.fjqwm.cn/healthz
+curl.exe --noproxy "*" -sS https://www.blsc.fjqwm.cn/api/ai/health
 ```
 
 ## 8. 已知注意事项
