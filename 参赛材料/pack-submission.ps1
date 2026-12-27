@@ -6,7 +6,7 @@
 #   source/database/release init SQL
 #   source/deploy           systemd / nginx / install scripts
 #   体验说明.md             experience guide
-#   体验版（11月25日前有效）.png  experience QR code
+#   皮影云幕体验版（1月3日前有效）.png  experience QR code
 #
 # Options:
 #   -WithDocs   also include 参赛材料/*.md (00-08 documents)
@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $stage = Join-Path $env:TEMP ("piying-submission-" + [guid]::NewGuid().ToString('N'))
 $zip = Join-Path $root '第九届传智杯-AI小程序赛道-皮影云幕.zip'
-$qrName = '体验版（11月25日前有效）.png'
+$qrName = '皮影云幕体验版（1月3日前有效）.png'
 
 if (Test-Path $zip) { Remove-Item $zip -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null

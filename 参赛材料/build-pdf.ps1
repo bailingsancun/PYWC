@@ -182,7 +182,7 @@ $baseHref = 'file:///' + (($dir -replace '\\', '/').TrimEnd('/')) + '/'
 [void]$sb.AppendLine('<!doctype html><html><head><meta charset="utf-8"><base href="' + $baseHref + '"><title>Piying Yunmu - Submission Docs</title>')
 [void]$sb.AppendLine('<style>' + $css + '</style></head><body>')
 [void]$sb.AppendLine('<div class="cover"><div class="title">皮影云幕</div><div class="sub">非遗皮影 AI 微信小程序 · 参赛文档</div>')
-[void]$sb.AppendLine('<div class="meta">第九届传智杯 · AI 小程序赛道<br/>2026-11-18 · 线上体验 https://www.cloudshadow.online</div></div>')
+[void]$sb.AppendLine('<div class="meta">第九届传智杯 · AI 小程序赛道<br/>2026-12-27 · 线上体验 https://blsc.fjqwm.cn</div></div>')
 
 foreach ($f in $files) {
     Write-Host "[pdf] parsing $($f.Name)"

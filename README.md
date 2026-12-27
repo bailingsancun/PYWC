@@ -31,14 +31,16 @@ demo-all.cmd
 ## 线上体验
 
 - 小程序：**皮影云幕**（AppID `wxed954674ad9b4ebb`）
-- 体验版二维码：[体验版（11月25日前有效）.png](体验版（11月25日前有效）.png)
-- 服务端：`https://www.cloudshadow.online`（健康检查与五项自检全绿）
+- 体验版二维码：[皮影云幕体验版（1月3日前有效）.png](皮影云幕体验版（1月3日前有效）.png)
+- 服务端：`https://blsc.fjqwm.cn`（健康检查与五项自检全绿，HTTPS 证书有效至 2027-03-27）
+- GitHub 仓库：<https://github.com/bailingsancun/PYWC>
 
 ## 文档
 
 | 文档 | 内容 |
 | --- | --- |
 | [本地部署指南.md](本地部署指南.md) | 新电脑本地运行全流程：MySQL 导入、离线素材恢复、`.env.local`、服务端、小程序构建、订阅模板、常见问题 |
+| [国赛交付说明.md](国赛交付说明.md) | 国赛交付包内容、体验版二维码、素材库恢复、校验值与已知限制 |
 | [演示说明.md](演示说明.md) | 全部演示脚本、首次配置、常见问题 |
 | [server/README.md](server/README.md) | 服务端接口、Qwen 配置、数据库选择、微信能力与降级 |
 | [deploy/README.md](deploy/README.md) | 云服务器部署（Rocky Linux 9 + Nginx + certbot + Workbench 上传） |
@@ -48,14 +50,14 @@ demo-all.cmd
 
 ## 当前范围
 
-- **已实现**：11 个页面、AI 讲解员（RAG + 多 Agent + 识图 + 出题）、微信登录 / 分享 / 扫码入馆 / 订阅消息、页面数据与素材托管、演示脚本全套
+- **已实现**：11 个页面、横版动作小游戏《身入影幕 · 决战黄河渡》（光影互动 → 身入影幕，开始游戏过场结束后自动进入；触屏半透明按键在画布内绘制）、AI 讲解员（RAG + 多 Agent + 识图 + 出题）、微信登录 / 分享 / 扫码入馆 / 订阅消息、页面数据与素材托管、演示脚本全套
 - **不实现**：Go 后端（已归档）、微信云开发、支付与交易
 - **历史文档**：[README-原项目说明.md](README-原项目说明.md)、`docs/`（原多端治理文档，多数已过时，见其 README）
 
-## 已知未配置项（不影响演示）
+## 配置状态与已知限制（2026-12-27）
 
-| 项 | 缺少时的表现 |
-| --- | --- |
-| 小程序 AppID / AppSecret | 登录、小程序码、订阅走 mock（`mock:true`） |
-| 订阅消息模板 ID | 按钮显示「订阅提醒（待配置模板）」 |
-| 已备案域名 | 只能开发者工具 / 真机调试（关域名校验） |
+- 线上服务 `https://blsc.fjqwm.cn`：HTTPS 证书有效（Let's Encrypt，至 2027-03-27），`/healthz`、`/api/ai/health` 通过；素材 `/images/**` 正常。
+- 线上 `.env.local` 已配置数据库、百炼 AI Key（qwen-plus / qwen3-vl-plus / qwen-image-2.1-pro）、微信 AppID/AppSecret、订阅模板（活动：`thing1/thing2/time3/time4`；答题：`number2/number3`）。
+- **已知限制**：小程序为个人主体且未完成微信认证，微信 `wxa/getwxacodeunlimit` 返回 `85412 personal entity not verified`，因此「专属入馆码 / 示例入馆码」暂不显示真实小程序码（页面显示占位提示）；**不影响体验版二维码、登录、订阅消息和 AI**。完成微信认证后自动恢复。
+- `.env.local` 与所有密钥不随仓库/交付包分发；新环境请按 [本地部署指南.md](本地部署指南.md) 配置。
+
